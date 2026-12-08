@@ -998,10 +998,52 @@ const rosterArc = ['-10px', '8px', '16px', '0px'];
       grid-template-columns: 1fr;
     }
     .roster-right {
-      min-height: 280px;
+      min-height: 220px;
+    }
+    .dos-top-block {
+      grid-template-columns: 105px 1fr;
+      gap: 0.9rem;
+    }
+    .dos-tarot-wrap {
+      width: 105px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .roster-ribbon {
+      transform: translateX(0) skewX(-6deg);
+    }
+    .roster-ribbon.is-hovered {
+      transform: translateX(8px) skewX(-6deg) scale(1.01);
+    }
+    .ribbon-inner {
+      padding: 0.55rem 0.85rem;
+    }
+    .dos-topbar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.65rem;
+    }
+    .dos-top-left {
+      justify-content: space-between;
+    }
+    .dos-l1r1-bar {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .lr-active-box {
+      flex: 1;
+      text-align: center;
+      padding: 0.25rem 0.6rem;
+    }
+    .layered-art {
+      height: 175px;
     }
     .dos-top-block {
       grid-template-columns: 1fr;
+    }
+    .dos-tarot-wrap {
+      margin: 0 auto;
     }
   }
 </style>

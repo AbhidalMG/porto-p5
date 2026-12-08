@@ -677,18 +677,47 @@ function splitMenuLetters(word: string, itemIdx: number) {
   }
 
   @media (max-width: 780px) {
+    .hub-v3 {
+      min-height: 100dvh;
+      height: auto;
+    }
     .layer-2 {
       left: 50%;
       transform: translateX(-50%);
-      opacity: 0.35;
-      width: 90vw;
+      opacity: 0.3;
+      width: 92vw;
     }
     .zone-left {
       width: 55vw;
-      opacity: 0.65;
+      opacity: 0.55;
+    }
+    .layer-3 {
+      padding: 5.5rem 1rem 6.5rem;
+    }
+    .v3-item {
+      transform: rotate(-1.5deg);
+    }
+    .v3-ribbon {
+      padding: 0.25rem 1.25rem;
+    }
+    .v3-word :global(.v3-letter) {
+      font-size: clamp(1.85rem, 8vw, 2.5rem);
+    }
+    .v3-hand {
+      display: none;
     }
     .morgana-hint-v3 {
-      display: none;
+      bottom: 3.35rem;
+      width: calc(100vw - 1.5rem);
+      padding: 0.38rem 0.75rem 0.38rem 3.6rem;
+    }
+    .morgana-popout {
+      width: 56px;
+      height: 56px;
+      left: -8px;
+    }
+    .morgana-msg {
+      font-size: 0.78rem;
     }
   }
 </style>

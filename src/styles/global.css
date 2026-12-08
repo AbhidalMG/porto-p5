@@ -211,6 +211,13 @@ h3 {
   justify-content: center;
 }
 
+@media (max-width: 640px) {
+  .page {
+    padding: 5.5rem 1rem 4.8rem;
+    justify-content: flex-start;
+  }
+}
+
 /* Tombol aksi P5 */
 .btn {
   display: inline-flex;
