@@ -351,7 +351,7 @@ function splitMenuLetters(word: string, itemIdx: number) {
     height: 100dvh;
     min-height: 620px;
     overflow: hidden;
-    background: #d90012;
+    background: radial-gradient(circle at 50% 42%, #c90012 0%, #ad000e 62%, #7a0009 100%);
     color: var(--white);
   }
 
@@ -476,6 +476,25 @@ function splitMenuLetters(word: string, itemIdx: number) {
   }
   .hub-v3-name {
     margin: 0 auto;
+  }
+  /* Pastikan kotak huruf ABHIDAL di menu utama kontras tinggi (hitam & putih, tidak menyatu dengan latar merah) */
+  .hub-v3-name :global(.rt-char.box-red) {
+    background: #050505;
+    color: #ffe600;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0.08em 0.08em 0 #050505;
+  }
+  .hub-v3-name :global(.rt-char.box-black) {
+    background: #050505;
+    color: #ffffff;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0.08em 0.08em 0 #050505;
+  }
+  .hub-v3-name :global(.rt-char.box-white) {
+    background: #ffffff;
+    color: #050505;
+    border: 2.5px solid #050505;
+    box-shadow: 0.08em 0.08em 0 #050505;
   }
   .hub-v3-role {
     margin: 0.45rem 0 0;

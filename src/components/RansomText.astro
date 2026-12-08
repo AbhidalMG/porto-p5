@@ -83,16 +83,19 @@ const words = text.trim().split(/\s+/).map((word) => {
   .rt-char.box-black {
     background: var(--black);
     color: var(--white);
-    box-shadow: 0.06em 0.06em 0 var(--red);
+    border: 2px solid var(--white);
+    box-shadow: 0.06em 0.06em 0 var(--black);
   }
   .rt-char.box-white {
     background: var(--white);
     color: var(--black);
+    border: 2px solid var(--black);
     box-shadow: 0.06em 0.06em 0 var(--black);
   }
   .rt-char.box-red {
     background: var(--red);
     color: var(--white);
+    border: 2px solid var(--black);
     box-shadow: 0.06em 0.06em 0 var(--black);
   }
 </style>
