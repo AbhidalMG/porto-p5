@@ -334,10 +334,10 @@ function splitMenuLetters(word: string, itemIdx: number) {
     if (!reduced) {
       gsap
         .timeline()
-        .from('.joker-render-wrap', { x: 80, opacity: 0, duration: 0.42, ease: 'expo.out' })
-        .from('.hub-v3-header', { y: -28, opacity: 0, duration: 0.34, ease: 'expo.out' }, '-=0.32')
-        .from('.v3-item', { x: -36, opacity: 0, duration: 0.26, stagger: 0.045, ease: 'expo.out' }, '-=0.25')
-        .from('.morgana-hint-v3', { y: 28, opacity: 0, duration: 0.28, ease: 'expo.out' }, '-=0.18');
+        .from('.joker-render-wrap', { x: 80, opacity: 0, duration: 0.42, ease: 'expo.out', clearProps: 'transform' })
+        .from('.hub-v3-header', { y: -28, opacity: 0, duration: 0.34, ease: 'expo.out', clearProps: 'transform' }, '-=0.32')
+        .from('.v3-ribbon', { x: -36, opacity: 0, duration: 0.26, stagger: 0.045, ease: 'expo.out', clearProps: 'transform' }, '-=0.25')
+        .from('.morgana-hint-v3', { y: 28, opacity: 0, duration: 0.28, ease: 'expo.out', clearProps: 'transform' }, '-=0.18');
     }
   }
 
@@ -347,7 +347,7 @@ function splitMenuLetters(word: string, itemIdx: number) {
 <style>
   .hub-v3 {
     position: relative;
-    width: 100vw;
+    width: 100%;
     height: 100dvh;
     min-height: 620px;
     overflow: hidden;
