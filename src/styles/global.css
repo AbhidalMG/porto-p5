@@ -217,9 +217,9 @@ h3 {
   justify-content: flex-start;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .page {
-    padding: 7.4rem 1rem 2.5rem;
+    padding: 7.4rem 1rem 6.8rem;
     justify-content: flex-start;
   }
 }

@@ -694,11 +694,19 @@ function splitMenuLetters(word: string, itemIdx: number) {
     .layer-3 {
       padding: 5.5rem 1rem 6.5rem;
     }
-    .v3-item {
+    .v3-menu {
+      width: 100%;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .v3-item,
+    .v3-item:hover,
+    .v3-item:focus-visible {
       transform: rotate(-1.5deg);
     }
     .v3-ribbon {
-      padding: 0.25rem 1.25rem;
+      min-width: min(74vw, 270px);
+      padding: 0.3rem 1.25rem;
     }
     .v3-word :global(.v3-letter) {
       font-size: clamp(1.85rem, 8vw, 2.5rem);
