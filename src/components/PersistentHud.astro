@@ -64,7 +64,16 @@ const missionCount = String(projects.length).padStart(2, '0');
     </div>
   </div>
 
-  <!-- Pojok Kanan Bawah: Kontrol Konsol & Audio (Hanya tampil di Menu Awal) -->
+  <!-- Pojok Kanan Bawah (Halaman Dalam): Tombol Penghubung ke Section Selanjutnya -->
+  <a href="/experience" id="hud-next-btn" class="hud-next is-hidden">
+    <span class="next-eyebrow" data-next-eyebrow>NEXT SECTION</span>
+    <span class="next-target">
+      <span data-next-label>PENGALAMAN</span>
+      <span class="next-arrow" aria-hidden="true">→</span>
+    </span>
+  </a>
+
+  <!-- Pojok Kanan Bawah (Menu Awal): Kontrol Konsol & Audio -->
   <aside class="hud-br" id="hud-br" aria-label="Kontrol navigasi dan audio">
     <div class="hud-prompts" aria-hidden="true">
       <span class="hud-prompt"><b>[CLICK]</b> <span data-hud-confirm>Confirm</span></span>
@@ -103,6 +112,43 @@ const missionCount = String(projects.length).padStart(2, '0');
 
   bindInteractiveSounds();
 
+  function getNextSection(pathname: string, lang: 'id' | 'en') {
+    const dict = t(lang).nav;
+    const clean = pathname.replace(/\/+$/, '') || '/';
+    if (clean === '/about') {
+      return { href: '/experience', eyebrow: lang === 'en' ? 'NEXT SECTION' : 'SECTION SELANJUTNYA', label: dict.experience };
+    }
+    if (clean === '/experience') {
+      return { href: '/projects', eyebrow: lang === 'en' ? 'NEXT SECTION' : 'SECTION SELANJUTNYA', label: dict.projects };
+    }
+    if (clean === '/projects') {
+      return { href: '/skills', eyebrow: lang === 'en' ? 'NEXT SECTION' : 'SECTION SELANJUTNYA', label: dict.skills };
+    }
+    if (clean === '/skills') {
+      return { href: '/contact', eyebrow: lang === 'en' ? 'NEXT SECTION' : 'SECTION SELANJUTNYA', label: dict.contact };
+    }
+    return {
+      href: '/',
+      eyebrow: lang === 'en' ? 'END OF TOUR' : 'SELESAI',
+      label: lang === 'en' ? 'MAIN MENU' : 'MENU UTAMA',
+    };
+  }
+
+  function syncNextSectionHud() {
+    const nextBtn = document.getElementById('hud-next-btn') as HTMLAnchorElement | null;
+    if (!nextBtn) return;
+    const isHome = location.pathname === '/' || location.pathname === '/index.html';
+    nextBtn.classList.toggle('is-hidden', isHome);
+    if (isHome) return;
+
+    const info = getNextSection(location.pathname, getLang());
+    nextBtn.href = info.href;
+    const eyeEl = nextBtn.querySelector('[data-next-eyebrow]');
+    const lblEl = nextBtn.querySelector('[data-next-label]');
+    if (eyeEl) eyeEl.textContent = info.eyebrow;
+    if (lblEl) lblEl.textContent = info.label;
+  }
+
   function syncLangHud() {
     const lang = getLang();
     document.documentElement.lang = lang;
@@ -118,6 +164,7 @@ const missionCount = String(projects.length).padStart(2, '0');
     if (cEl) cEl.textContent = dict.confirm;
     if (bEl) bEl.textContent = dict.back;
     if (hEl) hEl.textContent = dict.commandHub;
+    syncNextSectionHud();
   }
 
   function updateHudClock() {
@@ -149,6 +196,7 @@ const missionCount = String(projects.length).padStart(2, '0');
     if (backBtn) backBtn.classList.toggle('is-hidden', isHome);
     if (brHud) brHud.classList.toggle('is-hidden', !isHome);
     if (escHint) escHint.style.opacity = isHome ? '0.45' : '1';
+    syncNextSectionHud();
   }
 
   function syncAudioUi() {
@@ -453,8 +501,73 @@ const missionCount = String(projects.length).padStart(2, '0');
     color: var(--white);
   }
 
-  .hud-br.is-hidden {
+  .hud-br.is-hidden,
+  .hud-next.is-hidden {
     display: none;
+  }
+
+  /* Tombol Penghubung Antar Section di Pojok Kanan Bawah */
+  .hud-next {
+    position: fixed;
+    right: clamp(0.75rem, 2.2vw, 1.5rem);
+    bottom: clamp(3.6rem, 6.8vh, 4.2rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.12rem;
+    padding: 0.42rem 1rem 0.38rem 1.2rem;
+    background: var(--black);
+    color: var(--white);
+    border: 2.5px solid var(--white);
+    text-decoration: none;
+    clip-path: polygon(6% 0, 100% 0, 95% 100%, 0 100%);
+    box-shadow: 5px 5px 0 var(--red);
+    rotate: -2.5deg;
+    pointer-events: auto;
+    transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  }
+  .hud-next:hover {
+    background: var(--red);
+    border-color: var(--yellow);
+    transform: translate(-3px, -3px) scale(1.04);
+    box-shadow: 6px 6px 0 var(--cyan);
+  }
+  .next-eyebrow {
+    font-family: var(--f-heavy);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--yellow);
+    line-height: 1;
+  }
+  .next-target {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--f-display);
+    font-size: clamp(1rem, 1.8vw, 1.28rem);
+    letter-spacing: 0.05em;
+    line-height: 1.05;
+  }
+  .next-arrow {
+    color: var(--cyan);
+    transition: transform 0.14s ease;
+  }
+  .hud-next:hover .next-arrow {
+    color: var(--yellow);
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 720px) {
+    .hud-next {
+      padding: 0.32rem 0.78rem 0.28rem 0.95rem;
+      bottom: 3.4rem;
+    }
+    .next-eyebrow {
+      font-size: 0.58rem;
+    }
+    .next-target {
+      font-size: 0.95rem;
+    }
   }
   .hud-br {
     position: fixed;
