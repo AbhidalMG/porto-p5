@@ -477,24 +477,24 @@ function splitMenuLetters(word: string, itemIdx: number) {
   .hub-v3-name {
     margin: 0 auto;
   }
-  /* Pastikan kotak huruf ABHIDAL di menu utama kontras tinggi (hitam & putih, tidak menyatu dengan latar merah) */
+  /* Kotak huruf ABHIDAL tetap memakai aksen merah dengan outline hitam-putih tegas agar kontras dari background */
   .hub-v3-name :global(.rt-char.box-red) {
-    background: #050505;
-    color: #ffe600;
-    border: 2.5px solid #ffffff;
-    box-shadow: 0.08em 0.08em 0 #050505;
+    background: #e60012;
+    color: #ffffff;
+    border: 3px solid #050505;
+    box-shadow: 0.08em 0.08em 0 #050505, -2px -2px 0 #ffffff;
   }
   .hub-v3-name :global(.rt-char.box-black) {
     background: #050505;
     color: #ffffff;
     border: 2.5px solid #ffffff;
-    box-shadow: 0.08em 0.08em 0 #050505;
+    box-shadow: 0.08em 0.08em 0 #e60012, 0.13em 0.13em 0 #050505;
   }
   .hub-v3-name :global(.rt-char.box-white) {
     background: #ffffff;
     color: #050505;
-    border: 2.5px solid #050505;
-    box-shadow: 0.08em 0.08em 0 #050505;
+    border: 3px solid #050505;
+    box-shadow: 0.08em 0.08em 0 #e60012, 0.13em 0.13em 0 #050505;
   }
   .hub-v3-role {
     margin: 0.45rem 0 0;
