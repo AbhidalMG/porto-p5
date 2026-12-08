@@ -466,6 +466,31 @@
   .dm-scroll {
     padding: clamp(1.1rem, 3vw, 1.85rem);
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--red) #050505;
+  }
+  .dm-scroll::-webkit-scrollbar {
+    width: 11px;
+  }
+  .dm-scroll::-webkit-scrollbar-track {
+    background: #050505;
+    border-left: 2px solid #262626;
+  }
+  .dm-scroll::-webkit-scrollbar-thumb {
+    background: var(--red);
+    border: 2px solid #f4f4f4;
+  }
+  .dm-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--yellow);
+    border-color: #050505;
+  }
+  .dm-scroll::-webkit-scrollbar-button {
+    height: 12px;
+    background: #050505;
+    border: 1.5px solid var(--red);
+  }
+  .dm-scroll::-webkit-scrollbar-button:hover {
+    background: var(--red);
   }
 
   .dm-title {
