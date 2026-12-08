@@ -64,8 +64,8 @@ const missionCount = String(projects.length).padStart(2, '0');
     </div>
   </div>
 
-  <!-- Pojok Kanan Bawah: Kontrol Konsol & Audio -->
-  <aside class="hud-br" aria-label="Kontrol navigasi dan audio">
+  <!-- Pojok Kanan Bawah: Kontrol Konsol & Audio (Hanya tampil di Menu Awal) -->
+  <aside class="hud-br" id="hud-br" aria-label="Kontrol navigasi dan audio">
     <div class="hud-prompts" aria-hidden="true">
       <span class="hud-prompt"><b>[CLICK]</b> <span data-hud-confirm>Confirm</span></span>
       <span class="hud-prompt" data-esc-hint><b>[ESC]</b> <span data-hud-back>Back</span></span>
@@ -144,8 +144,10 @@ const missionCount = String(projects.length).padStart(2, '0');
   function syncRouteHud() {
     const isHome = location.pathname === '/' || location.pathname === '/index.html';
     const backBtn = document.getElementById('hud-back-btn');
+    const brHud = document.getElementById('hud-br');
     const escHint = document.querySelector('[data-esc-hint]') as HTMLElement | null;
     if (backBtn) backBtn.classList.toggle('is-hidden', isHome);
+    if (brHud) brHud.classList.toggle('is-hidden', !isHome);
     if (escHint) escHint.style.opacity = isHome ? '0.45' : '1';
   }
 
@@ -451,7 +453,9 @@ const missionCount = String(projects.length).padStart(2, '0');
     color: var(--white);
   }
 
-  /* === BOTTOM RIGHT: Console Prompts & Audio (dinaikkan agar tidak tertutup watermark Netlify) === */
+  .hud-br.is-hidden {
+    display: none;
+  }
   .hud-br {
     position: fixed;
     right: clamp(0.75rem, 2.2vw, 1.5rem);

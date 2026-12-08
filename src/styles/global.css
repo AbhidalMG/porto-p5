@@ -205,15 +205,15 @@ h3 {
   max-width: 1360px;
   margin: 0 auto;
   min-height: 100dvh;
-  padding: clamp(3.6rem, 6vh, 4.8rem) var(--gutter) clamp(3.2rem, 5vh, 4.4rem);
+  padding: clamp(6.6rem, 12vh, 7.2rem) var(--gutter) 2.2rem;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 @media (max-width: 640px) {
   .page {
-    padding: 7.25rem 1rem 4.8rem;
+    padding: 7.4rem 1rem 2.5rem;
     justify-content: flex-start;
   }
 }
