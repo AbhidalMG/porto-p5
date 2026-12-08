@@ -205,7 +205,7 @@ h3 {
   max-width: 1360px;
   margin: 0 auto;
   min-height: 100dvh;
-  padding: clamp(5.2rem, 9vh, 6.5rem) var(--gutter) clamp(5.2rem, 9vh, 6.5rem);
+  padding: clamp(3.6rem, 6vh, 4.8rem) var(--gutter) clamp(3.2rem, 5vh, 4.4rem);
   display: flex;
   flex-direction: column;
   justify-content: center;
