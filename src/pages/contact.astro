@@ -45,8 +45,20 @@ import profile from '../data/profile.json';
           </div>
         </div>
 
-        <!-- SISI KANAN KARTU: Form Pengiriman Pesan langsung di atas kartu merah -->
-        <form class="cc-form" id="calling-card-form">
+        <!-- SISI KANAN KARTU: Form Pengiriman Pesan (terintegrasi Netlify Forms) -->
+        <form
+          class="cc-form"
+          id="calling-card-form"
+          name="calling-card"
+          method="POST"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+        >
+          <input type="hidden" name="form-name" value="calling-card" />
+          <p style="display:none;" aria-hidden="true">
+            <label>Jangan isi ini: <input name="bot-field" /></label>
+          </p>
+
           <label class="p5-field">
             <span id="cc-lbl-sender">CODENAME / NAMA</span>
             <input id="cc-inp-sender" type="text" name="sender" required placeholder="e.g. Morgana" autocomplete="name" />
@@ -134,10 +146,25 @@ import profile from '../data/profile.json';
       });
     }
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      p5Audio.playStamp();
+      const submitBtn = document.getElementById('cc-send-btn') as HTMLButtonElement | null;
+      if (submitBtn) submitBtn.disabled = true;
 
+      // Kirim data ke Netlify Forms secara background agar animasi klimaks tetap mulus
+      try {
+        const formData = new FormData(form);
+        const body = new URLSearchParams(formData as unknown as Record<string, string>).toString();
+        await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body,
+        });
+      } catch {
+        // Abaikan error network saat preview lokal tanpa server Netlify
+      }
+
+      p5Audio.playStamp();
       overlay.classList.add('is-active');
 
       if (reduced) {
@@ -145,6 +172,7 @@ import profile from '../data/profile.json';
         setTimeout(() => {
           overlay.classList.remove('is-active');
           form.reset();
+          if (submitBtn) submitBtn.disabled = false;
         }, 1600);
         return;
       }
@@ -159,6 +187,7 @@ import profile from '../data/profile.json';
                 overlay.classList.remove('is-active');
                 gsap.set(overlay, { opacity: 1 });
                 form.reset();
+                if (submitBtn) submitBtn.disabled = false;
               },
             });
           }, 1250);
