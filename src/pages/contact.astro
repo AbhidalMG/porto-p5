@@ -1,0 +1,385 @@
+---
+import Base from '../layouts/Base.astro';
+import Burst from '../components/Burst.astro';
+import Mask from '../components/Mask.astro';
+import P5PunkOrnament from '../components/P5PunkOrnament.astro';
+import RansomText from '../components/RansomText.astro';
+import profile from '../data/profile.json';
+---
+
+<Base title="Kontak // Authentic Calling Card">
+  <P5PunkOrnament variant="contact" />
+  <section class="page contact-page" id="contact-stage">
+    <article class="calling-card p5-clip-jagged" id="calling-card" aria-label="Phantom Thieves Calling Card">
+      <Burst class="cc-burst" spikes={20} inner={0.48} />
+
+      <!-- Logo Tengkorak Phantom Thieves (phantom-logo.png) di atas tengah kartu merah -->
+      <div class="cc-logo-top" aria-hidden="true">
+        <img
+          src="/assets/p5/phantom-logo.png"
+          alt=""
+          class="cc-logo-png"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <Mask class="cc-logo-fallback" />
+      </div>
+
+      <div class="cc-grid">
+        <!-- SISI KIRI KARTU: RansomText Per-Kata (tidak pernah terpotong di tengah kata) -->
+        <div class="cc-left">
+          <div class="cc-ransom-head">
+            <RansomText text="TAKE YOUR PROJECT" as="h1" size="lg" />
+          </div>
+          <div class="cc-sub-ransom">
+            <RansomText text={`SEND A CALLING CARD TO ${profile.name.toUpperCase()}`} as="p" size="sm" />
+          </div>
+          <p class="p5-briefing cc-flavor" id="cc-flavor">
+            Punya ide aplikasi, proyek web, atau misi kolaborasi? Tulis target misimu dan kirim Calling Card sekarang!
+          </p>
+
+          <div class="cc-quick-links">
+            <a class="btn btn-sm btn-alt" href={`mailto:${profile.email}`}>EMAIL</a>
+            <a class="btn btn-sm btn-alt" href={profile.github} target="_blank" rel="noopener">GITHUB</a>
+            <a class="btn btn-sm btn-alt" href={profile.linkedin} target="_blank" rel="noopener">LINKEDIN</a>
+            <a class="btn btn-sm btn-alt" id="cc-cv-btn" href={profile.cv} download>UNDUH CV</a>
+          </div>
+        </div>
+
+        <!-- SISI KANAN KARTU: Form Pengiriman Pesan langsung di atas kartu merah -->
+        <form class="cc-form" id="calling-card-form">
+          <label class="p5-field">
+            <span id="cc-lbl-sender">CODENAME / NAMA</span>
+            <input id="cc-inp-sender" type="text" name="sender" required placeholder="e.g. Morgana" autocomplete="name" />
+          </label>
+
+          <label class="p5-field">
+            <span id="cc-lbl-email">KONTAK / EMAIL</span>
+            <input id="cc-inp-email" type="email" name="email" required placeholder="nama@domain.com" autocomplete="email" />
+          </label>
+
+          <label class="p5-field">
+            <span id="cc-lbl-msg">ISI MISI / PESAN</span>
+            <textarea id="cc-inp-msg" name="message" rows="3" required placeholder="Ceritakan target proyek atau kolaborasi..."></textarea>
+          </label>
+
+          <button type="submit" class="btn cc-submit" id="cc-send-btn" data-no-confirm>
+            SEND CALLING CARD!
+          </button>
+        </form>
+      </div>
+    </article>
+
+    <!-- Klimaks: Layar berkedip kuning-hitam + Stempel raksasa "MISSION START!" + Camera Shake -->
+    <div class="stamp-overlay" id="stamp-overlay" aria-hidden="true">
+      <div class="stamp-flash" id="stamp-flash"></div>
+      <div class="stamp-box" id="stamp-box">
+        <span class="stamp-main">MISSION START!</span>
+        <span class="stamp-sub">CALLING CARD SENT TO {profile.name.toUpperCase()}</span>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { gsap, prefersReducedMotion } from '../scripts/motion';
+  import { p5Audio } from '../scripts/audio';
+  import { getLang, t } from '../scripts/i18n';
+
+  function initCallingCard() {
+    const stage = document.getElementById('contact-stage');
+    const card = document.getElementById('calling-card');
+    const form = document.getElementById('calling-card-form') as HTMLFormElement | null;
+    const overlay = document.getElementById('stamp-overlay');
+    const flash = document.getElementById('stamp-flash');
+    const stampBox = document.getElementById('stamp-box');
+    if (!stage || !card || !form || !overlay || !flash || !stampBox) return;
+
+    const applyContactLang = () => {
+      const dict = t(getLang()).contact;
+      const set = (id: string, val: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      set('cc-flavor', dict.flavor);
+      set('cc-lbl-sender', dict.senderLabel);
+      set('cc-lbl-email', dict.emailLabel);
+      set('cc-lbl-msg', dict.msgLabel);
+      set('cc-send-btn', dict.submitBtn);
+      set('cc-cv-btn', dict.downloadCv);
+      const sInp = document.getElementById('cc-inp-sender') as HTMLInputElement | null;
+      const eInp = document.getElementById('cc-inp-email') as HTMLInputElement | null;
+      const mInp = document.getElementById('cc-inp-msg') as HTMLTextAreaElement | null;
+      if (sInp) sInp.placeholder = dict.senderPlaceholder;
+      if (eInp) eInp.placeholder = dict.emailPlaceholder;
+      if (mInp) mInp.placeholder = dict.msgPlaceholder;
+      const sm = stampBox.querySelector('.stamp-main');
+      const ss = stampBox.querySelector('.stamp-sub');
+      if (sm) sm.textContent = dict.stampMain;
+      if (ss) ss.textContent = dict.stampSub;
+    };
+
+    applyContactLang();
+    window.addEventListener('p5-lang-change', applyContactLang);
+
+    const reduced = prefersReducedMotion();
+
+    if (!reduced) {
+      gsap.from(card, {
+        y: 60,
+        rotation: -5,
+        scale: 0.92,
+        opacity: 0,
+        duration: 0.4,
+        ease: 'expo.out',
+      });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      p5Audio.playStamp();
+
+      overlay.classList.add('is-active');
+
+      if (reduced) {
+        gsap.set(overlay, { opacity: 1 });
+        setTimeout(() => {
+          overlay.classList.remove('is-active');
+          form.reset();
+        }, 1600);
+        return;
+      }
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          setTimeout(() => {
+            gsap.to(overlay, {
+              opacity: 0,
+              duration: 0.25,
+              onComplete: () => {
+                overlay.classList.remove('is-active');
+                gsap.set(overlay, { opacity: 1 });
+                form.reset();
+              },
+            });
+          }, 1250);
+        },
+      });
+
+      // Kilatan kuning-hitam + stempel membanting + camera shake GSAP
+      tl.set(stampBox, { scale: 3.4, rotation: -18, opacity: 0 })
+        .fromTo(flash, { opacity: 0.95 }, { opacity: 0, duration: 0.28, ease: 'expo.out' })
+        .to(stampBox, { scale: 1, rotation: -7, opacity: 1, duration: 0.22, ease: 'expo.in' }, 0.04)
+        .to(
+          document.body,
+          {
+            x: '+=12',
+            y: '-=9',
+            duration: 0.04,
+            repeat: 8,
+            yoyo: true,
+            clearProps: 'x,y',
+          },
+          0.22
+        );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCallingCard);
+</script>
+
+<style>
+  .contact-page {
+    align-items: center;
+  }
+
+  .calling-card {
+    position: relative;
+    width: 100%;
+    max-width: 1020px;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    background: var(--red);
+    color: var(--white);
+    border: 6px solid var(--black);
+    box-shadow: 16px 16px 0 var(--black);
+    transform: rotate(-1deg);
+    overflow: hidden;
+  }
+
+  .calling-card :global(.cc-burst) {
+    position: absolute;
+    top: -35%;
+    right: -20%;
+    width: 65%;
+    color: var(--blood);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  /* Logo Phantom Thieves di atas tengah kartu */
+  .cc-logo-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.15rem;
+  }
+  .cc-logo-png {
+    width: clamp(76px, 11vw, 118px);
+    height: auto;
+    filter: drop-shadow(5px 5px 0 var(--black));
+  }
+  .cc-logo-top :global(.cc-logo-fallback) {
+    display: none;
+    width: clamp(74px, 11vw, 112px);
+    color: var(--black);
+    filter: drop-shadow(3px 3px 0 var(--white));
+  }
+
+  .cc-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(1.5rem, 4vw, 2.8rem);
+    align-items: center;
+  }
+
+  .cc-sub-ransom {
+    margin: 0.9rem 0 0.85rem;
+  }
+  .cc-flavor {
+    margin: 0 0 1.25rem;
+    max-width: 40ch;
+    padding: 0.65rem 0.9rem;
+    background: rgb(5 5 5 / 0.88);
+    border-left: 5px solid var(--yellow);
+    font-size: 0.94rem;
+    font-weight: 600;
+  }
+
+  .cc-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .cc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    padding: 1.4rem;
+    background: rgb(5 5 5 / 0.93);
+    border: 3px solid var(--white);
+    clip-path: polygon(1% 0, 100% 2%, 99% 100%, 0 98%);
+    box-shadow: 8px 8px 0 var(--black);
+  }
+
+  .p5-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .p5-field span {
+    font-family: var(--f-display);
+    font-size: 0.88rem;
+    letter-spacing: 0.08em;
+    color: var(--yellow);
+    transform: skewX(-10deg);
+    width: fit-content;
+  }
+  .p5-field input,
+  .p5-field textarea {
+    width: 100%;
+    padding: 0.42rem 0.2rem;
+    border: 0;
+    border-bottom: 3px solid var(--white);
+    background: transparent;
+    color: var(--white);
+    font-family: var(--f-body);
+    font-size: 0.96rem;
+    font-weight: 600;
+    transform: skewX(-6deg);
+    transition: border-color 0.14s ease;
+    resize: vertical;
+  }
+  .p5-field input:focus,
+  .p5-field textarea:focus {
+    outline: none;
+    border-bottom-color: var(--cyan);
+  }
+  .p5-field input::placeholder,
+  .p5-field textarea::placeholder {
+    color: rgb(244 244 244 / 0.45);
+  }
+
+  .cc-submit {
+    margin-top: 0.35rem;
+    font-size: 1.2rem;
+    background: var(--yellow);
+    color: var(--black);
+    border-color: var(--black);
+  }
+  .cc-submit:hover {
+    background: var(--cyan);
+    color: var(--black);
+  }
+
+  .stamp-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 160;
+    display: grid;
+    place-items: center;
+    background: rgb(5 5 5 / 0.88);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .stamp-overlay.is-active {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .stamp-flash {
+    position: absolute;
+    inset: 0;
+    background: var(--yellow);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .stamp-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 1.25rem 2.5rem;
+    background: var(--red);
+    color: var(--white);
+    border: 6px solid var(--white);
+    box-shadow: 12px 12px 0 var(--black), 0 0 0 6px var(--black);
+    clip-path: polygon(2% 0, 100% 3%, 98% 100%, 0 97%);
+  }
+  .stamp-main {
+    font-family: var(--f-display);
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: 0.04em;
+    text-shadow: 5px 5px 0 var(--black);
+  }
+  .stamp-sub {
+    padding: 0.2rem 0.8rem;
+    background: var(--black);
+    color: var(--yellow);
+    font-family: var(--f-heavy);
+    font-size: clamp(0.8rem, 1.8vw, 1.1rem);
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 820px) {
+    .cc-grid {
+      grid-template-columns: 1fr;
+    }
+    .calling-card {
+      transform: none;
+    }
+  }
+</style>

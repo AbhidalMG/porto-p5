@@ -1,0 +1,330 @@
+---
+// Dekorasi latar belakang sisi kanan bergaya Persona 5 Pause Menu (Murni Monokrom: #050505, #FFFFFF, #1E1E1E)
+const phrase = "DON'T LOOK AT ME LIKE THAT";
+const phraseWords = phrase.split(' ').map((word, wi) =>
+  [...word].map((ch, ci) => {
+    const idx = wi * 7 + ci;
+    const rot = ((idx * 29) % 13) - 6;
+    const sc = (0.88 + ((idx * 13) % 24) / 100).toFixed(2);
+    const inv = (idx + wi) % 2 === 0;
+    return { ch, rot, sc, inv };
+  })
+);
+
+// 8 bintang berujung lima dengan ukuran & rotasi acak melengkung dari kanan atas -> tengah kanan -> kanan bawah
+const stars = [
+  { x: 350, y: 55, r: 96, rot: -14, core: 'halftone', z: 'back' },
+  { x: 430, y: 165, r: 122, rot: 22, core: 'black', z: 'back' },
+  { x: 285, y: 245, r: 78, rot: -26, core: 'halftone', z: 'back' },
+  { x: 385, y: 360, r: 138, rot: 11, core: 'black', z: 'back' },
+  { x: 465, y: 495, r: 92, rot: -19, core: 'halftone', z: 'front' },
+  { x: 265, y: 535, r: 108, rot: 28, core: 'black', z: 'front' },
+  { x: 390, y: 665, r: 132, rot: -8, core: 'halftone', z: 'front' },
+  { x: 295, y: 785, r: 84, rot: 17, core: 'black', z: 'front' },
+];
+
+function starPoints(cx: number, cy: number, outerR: number, innerR: number): string {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 === 0 ? outerR : innerR;
+    pts.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+---
+
+<aside class="right-punk-collage" aria-hidden="true">
+  <!-- SVG Berlapis: Pola Halftone, Zebra Stripes, Jagged Shards, & Bintang Konsentris (Bagian Belakang) -->
+  <svg class="rpc-svg rpc-svg-back" viewBox="0 0 540 900" preserveAspectRatio="xMaxYMid slice">
+    <defs>
+      <pattern id="rpc-halftone" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="10" height="10" fill="#1E1E1E" />
+        <circle cx="5" cy="5" r="2.6" fill="#FFFFFF" />
+      </pattern>
+      <pattern id="rpc-zebra" width="16" height="16" patternTransform="rotate(35)" patternUnits="userSpaceOnUse">
+        <rect width="8" height="16" fill="#050505" />
+        <rect x="8" width="8" height="16" fill="#FFFFFF" />
+      </pattern>
+    </defs>
+
+    <!-- Jagged Shards dengan pola Zebra Stripes di sela-sela tumpukan bintang -->
+    <polygon
+      class="rpc-shard rpc-anim-a"
+      fill="url(#rpc-zebra)"
+      stroke="#050505"
+      stroke-width="6"
+      points="210,120 530,20 540,115 245,195"
+    />
+    <polygon
+      class="rpc-shard rpc-anim-b"
+      fill="url(#rpc-zebra)"
+      stroke="#050505"
+      stroke-width="6"
+      points="170,415 540,290 540,375 205,485"
+    />
+    <polygon
+      class="rpc-shard rpc-anim-a"
+      fill="#1E1E1E"
+      stroke="#FFFFFF"
+      stroke-width="5"
+      points="230,680 540,590 540,665 255,745"
+    />
+
+    <!-- Bintang Konsentris Hitam-Putih (Lapisan Belakang) -->
+    {
+      stars
+        .filter((s) => s.z === 'back')
+        .map((s, idx) => (
+          <g
+            class:list={['rpc-star', idx % 2 === 0 ? 'rpc-anim-a' : 'rpc-anim-b']}
+            transform={`rotate(${s.rot} ${s.x} ${s.y})`}
+          >
+            <!-- Lapisan luar hitam tebal -->
+            <polygon points={starPoints(s.x, s.y, s.r, s.r * 0.44)} fill="#050505" />
+            <!-- Lapisan dalam putih tebal -->
+            <polygon points={starPoints(s.x, s.y, s.r * 0.78, s.r * 0.34)} fill="#FFFFFF" />
+            <!-- Inti hitam / halftone -->
+            <polygon
+              points={starPoints(s.x, s.y, s.r * 0.52, s.r * 0.23)}
+              fill={s.core === 'halftone' ? 'url(#rpc-halftone)' : '#050505'}
+            />
+          </g>
+        ))
+    }
+  </svg>
+
+  <!-- Angka Stensil Raksasa "07" (sebagian tertutup oleh bintang-bintang di depannya) -->
+  <div class="rpc-stencil-07 rpc-anim-b">07</div>
+
+  <!-- SVG Bintang Lapisan Depan yang sebagian menutupi stensil "07" -->
+  <svg class="rpc-svg rpc-svg-front" viewBox="0 0 540 900" preserveAspectRatio="xMaxYMid slice">
+    {
+      stars
+        .filter((s) => s.z === 'front')
+        .map((s, idx) => (
+          <g
+            class:list={['rpc-star', idx % 2 === 0 ? 'rpc-anim-b' : 'rpc-anim-a']}
+            transform={`rotate(${s.rot} ${s.x} ${s.y})`}
+          >
+            <polygon points={starPoints(s.x, s.y, s.r, s.r * 0.44)} fill="#050505" />
+            <polygon points={starPoints(s.x, s.y, s.r * 0.78, s.r * 0.34)} fill="#FFFFFF" />
+            <polygon
+              points={starPoints(s.x, s.y, s.r * 0.52, s.r * 0.23)}
+              fill={s.core === 'halftone' ? 'url(#rpc-halftone)' : '#050505'}
+            />
+          </g>
+        ))
+    }
+  </svg>
+
+  <!-- Stiker Tipografi Ransom Note 1: Pojok Kanan Atas -->
+  <div class="rpc-sticker-top rpc-anim-a">
+    <div class="rpc-ransom-lines">
+      {
+        phraseWords.map((word) => (
+          <span class="rpc-word">
+            {word.map((c) => (
+              <span
+                class:list={['rpc-ch', c.inv ? 'is-inv' : 'is-norm']}
+                style={`--r:${c.rot}deg; --s:${c.sc};`}
+              >
+                {c.ch}
+              </span>
+            ))}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Stiker Tipografi 2: Tengah Kanan ("THE PHANTOMS" + "MENU: MAIN" + "SELECT A COMMAND") -->
+  <div class="rpc-badge-mid rpc-anim-b">
+    <div class="rpc-phantoms-pill">THE PHANTOMS</div>
+    <div class="rpc-menu-block">
+      <span class="rpc-menu-title">MENU: MAIN</span>
+      <span class="rpc-menu-sub">SELECT A COMMAND</span>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .right-punk-collage {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 42vw;
+    height: 100vh;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .rpc-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .rpc-svg-back {
+    z-index: 1;
+  }
+  .rpc-svg-front {
+    z-index: 3;
+  }
+
+  .rpc-star,
+  .rpc-shard {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Angka stensil raksasa "07" (di antara bintang back & front) */
+  .rpc-stencil-07 {
+    position: absolute;
+    right: 6%;
+    bottom: 18%;
+    z-index: 2;
+    font-family: var(--f-p5, var(--f-display));
+    font-size: clamp(7.5rem, 15vw, 13.5rem);
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    color: #ffffff;
+    -webkit-text-stroke: 8px #050505;
+    paint-order: stroke fill;
+    text-shadow: 10px 10px 0 #050505;
+    transform: rotate(-12deg);
+    user-select: none;
+  }
+
+  /* Stiker Kanan Atas: "DON'T LOOK AT ME LIKE THAT" */
+  .rpc-sticker-top {
+    position: absolute;
+    top: 6%;
+    right: 4%;
+    z-index: 4;
+    max-width: min(34vw, 350px);
+    padding: 0.55rem 0.75rem;
+    background: #ffffff;
+    border: 4px solid #050505;
+    box-shadow: 7px 7px 0 #050505;
+    transform: rotate(6deg);
+  }
+  .rpc-ransom-lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.45rem;
+    justify-content: flex-end;
+  }
+  .rpc-word {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5px;
+    white-space: nowrap;
+  }
+  .rpc-ch {
+    display: inline-block;
+    padding: 0.04em 0.14em;
+    font-family: var(--f-p5, var(--f-display));
+    font-size: clamp(0.85rem, 1.35vw, 1.15rem);
+    line-height: 0.95;
+    transform: rotate(var(--r)) scale(var(--s));
+  }
+  .rpc-ch.is-norm {
+    background: #050505;
+    color: #ffffff;
+  }
+  .rpc-ch.is-inv {
+    background: #1e1e1e;
+    color: #ffffff;
+    border: 1.5px solid #050505;
+  }
+
+  /* Lencana Tengah Kanan: "THE PHANTOMS" + "MENU: MAIN" + "SELECT A COMMAND" */
+  .rpc-badge-mid {
+    position: absolute;
+    top: 41%;
+    right: 5%;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    transform: rotate(-5deg);
+  }
+  .rpc-phantoms-pill {
+    position: relative;
+    z-index: 2;
+    margin-left: 0.6rem;
+    margin-bottom: -0.45rem;
+    padding: 0.16rem 0.75rem;
+    background: #ffffff;
+    color: #050505;
+    border: 3px solid #050505;
+    font-family: var(--f-heavy);
+    font-size: clamp(0.7rem, 1vw, 0.85rem);
+    letter-spacing: 0.08em;
+    box-shadow: 4px 4px 0 #050505;
+  }
+  .rpc-menu-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.65rem 1.45rem 0.55rem 1.1rem;
+    background: #050505;
+    color: #ffffff;
+    border: 3px solid #ffffff;
+    clip-path: polygon(3% 0, 100% 4%, 96% 100%, 0 95%);
+    box-shadow: 7px 7px 0 #1e1e1e;
+  }
+  .rpc-menu-title {
+    font-family: var(--f-p5, var(--f-display));
+    font-size: clamp(1.35rem, 2.3vw, 1.95rem);
+    line-height: 0.95;
+    letter-spacing: 0.05em;
+  }
+  .rpc-menu-sub {
+    font-family: var(--f-heavy);
+    font-size: clamp(0.62rem, 0.9vw, 0.76rem);
+    letter-spacing: 0.12em;
+    color: #ffffff;
+    opacity: 0.85;
+  }
+
+  /* Animasi ambien halus (4-6 detik) */
+  .rpc-anim-a {
+    animation: rpc-breathe-a 4.6s ease-in-out infinite alternate;
+  }
+  .rpc-anim-b {
+    animation: rpc-breathe-b 5.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes rpc-breathe-a {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-3px, 4px) scale(1.025); }
+  }
+  @keyframes rpc-breathe-b {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(3px, -4px) scale(0.98); }
+  }
+  .rpc-sticker-top.rpc-anim-a {
+    animation: rpc-sticker-jitter 4.8s ease-in-out infinite alternate;
+  }
+  .rpc-badge-mid.rpc-anim-b {
+    animation: rpc-badge-jitter 5.4s ease-in-out infinite alternate;
+  }
+  @keyframes rpc-sticker-jitter {
+    0% { transform: rotate(6deg) translate(0, 0); }
+    100% { transform: rotate(7.2deg) translate(-3px, 3px); }
+  }
+  @keyframes rpc-badge-jitter {
+    0% { transform: rotate(-5deg) translate(0, 0); }
+    100% { transform: rotate(-4deg) translate(3px, -3px); }
+  }
+
+  @media (max-width: 767px) {
+    .right-punk-collage {
+      width: 68vw;
+      opacity: 0.18;
+    }
+  }
+</style>

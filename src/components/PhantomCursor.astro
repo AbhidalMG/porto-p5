@@ -1,0 +1,256 @@
+---
+// Kursor kustom berbasis GSAP quickTo (tanpa delay) ala Persona 5:
+// Normal: Berlian/kotak miring ganda (merah & putih) berputar perlahan
+// Hover: Membesar 1.5x, crosshair/bintang tajam Biru Elektrik (#00F0FF) berputar cepat
+// Click: Efek riak (ripple) kotak miring meledak keluar
+---
+
+<div id="p5-cursor" class="p5-cursor" transition:persist aria-hidden="true">
+  <div class="c-ring">
+    <svg viewBox="0 0 64 64">
+      <rect class="c-sq-outer" x="14" y="14" width="36" height="36" transform="rotate(45 32 32)"></rect>
+      <rect class="c-sq-inner" x="18" y="18" width="28" height="28" transform="rotate(30 32 32)"></rect>
+      <path class="c-cross" d="M32 2v12 M32 50v12 M2 32h12 M50 32h12"></path>
+    </svg>
+  </div>
+  <div class="c-dot">
+    <svg viewBox="0 0 24 24">
+      <polygon points="12,1 15,9 23,9 16.5,14 19,22 12,17 5,22 7.5,14 1,9 9,9"></polygon>
+    </svg>
+  </div>
+  <span class="c-tag">LOCK!</span>
+</div>
+
+<div id="p5-sparks" class="p5-sparks" transition:persist aria-hidden="true"></div>
+
+<script>
+  import { gsap, prefersReducedMotion } from '../scripts/motion';
+
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const cursor = document.getElementById('p5-cursor');
+  const sparks = document.getElementById('p5-sparks');
+
+  if (finePointer && cursor) {
+    document.documentElement.classList.add('has-p5-cursor');
+
+    const dot = cursor.querySelector('.c-dot') as HTMLElement;
+    const ring = cursor.querySelector('.c-ring') as HTMLElement;
+    const tag = cursor.querySelector('.c-tag') as HTMLElement;
+
+    const reduced = prefersReducedMotion();
+    const dotX = gsap.quickTo(dot, 'x', { duration: 0.02, ease: 'none' });
+    const dotY = gsap.quickTo(dot, 'y', { duration: 0.02, ease: 'none' });
+    const ringX = gsap.quickTo(ring, 'x', { duration: reduced ? 0.01 : 0.14, ease: 'expo.out' });
+    const ringY = gsap.quickTo(ring, 'y', { duration: reduced ? 0.01 : 0.14, ease: 'expo.out' });
+    const tagX = gsap.quickTo(tag, 'x', { duration: 0.06, ease: 'expo.out' });
+    const tagY = gsap.quickTo(tag, 'y', { duration: 0.06, ease: 'expo.out' });
+
+    let visible = false;
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!visible) {
+          visible = true;
+          cursor.classList.add('is-visible');
+        }
+        dotX(e.clientX);
+        dotY(e.clientY);
+        ringX(e.clientX);
+        ringY(e.clientY);
+        tagX(e.clientX + 20);
+        tagY(e.clientY - 24);
+
+        const interactive = !!(e.target as Element | null)?.closest(
+          'a, button, input, textarea, [data-sfx], .pent-vertex, .mementos-row'
+        );
+        cursor.classList.toggle('is-locked', interactive);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener('pointerdown', (e) => {
+      cursor.classList.add('is-down');
+      if (!prefersReducedMotion() && sparks) spawnRipple(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointerup', () => {
+      cursor.classList.remove('is-down');
+    });
+
+    document.addEventListener('mouseleave', () => {
+      visible = false;
+      cursor.classList.remove('is-visible');
+    });
+  }
+
+  function spawnRipple(x: number, y: number) {
+    if (!sparks) return;
+    const el = document.createElement('div');
+    el.className = 'p5-click-ripple';
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    sparks.appendChild(el);
+    gsap.fromTo(
+      el,
+      { scale: 0.25, rotation: 15, opacity: 1 },
+      {
+        scale: 2.3,
+        rotation: 65,
+        opacity: 0,
+        duration: 0.34,
+        ease: 'expo.out',
+        onComplete: () => el.remove(),
+      }
+    );
+  }
+</script>
+
+<style is:global>
+  @media (pointer: fine) {
+    .has-p5-cursor,
+    .has-p5-cursor a,
+    .has-p5-cursor button,
+    .has-p5-cursor input,
+    .has-p5-cursor textarea {
+      cursor: none !important;
+    }
+  }
+
+  .p5-cursor {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .p5-cursor.is-visible {
+    opacity: 1;
+  }
+
+  .c-dot,
+  .c-ring,
+  .c-tag {
+    position: fixed;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+
+  .c-dot {
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    color: var(--white);
+    filter: drop-shadow(2px 2px 0 var(--black)) drop-shadow(-1px -1px 0 var(--red));
+  }
+  .c-dot svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+    transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), color 0.12s ease;
+  }
+
+  .c-ring {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+  }
+  .c-ring svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation: p5-spin 9s linear infinite;
+    transition: scale 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .c-sq-outer {
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 3.5;
+    filter: drop-shadow(2px 2px 0 var(--black));
+    transition: stroke 0.12s ease;
+  }
+  .c-sq-inner {
+    fill: none;
+    stroke: var(--white);
+    stroke-width: 2.5;
+    transition: stroke 0.12s ease;
+  }
+  .c-cross {
+    stroke: var(--cyan);
+    stroke-width: 3.5;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  .c-tag {
+    padding: 1px 7px;
+    background: var(--black);
+    color: var(--cyan);
+    border: 2px solid var(--cyan);
+    font-family: var(--f-display);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    opacity: 0;
+    scale: 0.6;
+    transform: rotate(-10deg);
+    transition: opacity 0.12s ease, scale 0.14s ease;
+  }
+
+  /* State Hover: 1.5x, crosshair/bintang Biru Elektrik (#00F0FF) rotasi cepat */
+  .p5-cursor.is-locked .c-ring svg {
+    scale: 1.5;
+    animation-duration: 1.4s;
+  }
+  .p5-cursor.is-locked .c-sq-outer,
+  .p5-cursor.is-locked .c-sq-inner {
+    stroke: var(--cyan);
+  }
+  .p5-cursor.is-locked .c-cross {
+    opacity: 1;
+  }
+  .p5-cursor.is-locked .c-dot {
+    color: var(--cyan);
+  }
+  .p5-cursor.is-locked .c-dot svg {
+    transform: rotate(36deg) scale(1.35);
+  }
+  .p5-cursor.is-locked .c-tag {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .p5-cursor.is-down .c-ring svg {
+    scale: 0.78;
+  }
+
+  .p5-sparks {
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    pointer-events: none;
+  }
+  .p5-click-ripple {
+    position: fixed;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border: 3px solid var(--cyan);
+    box-shadow: 0 0 0 2px var(--red), 3px 3px 0 var(--black);
+    transform: skewX(-12deg);
+  }
+
+  @keyframes p5-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .p5-cursor,
+    .p5-sparks {
+      display: none;
+    }
+  }
+</style>

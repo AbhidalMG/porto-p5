@@ -1,0 +1,149 @@
+---
+// Pemutar BGM + tombol Mute SFX bergaya boombox / kaset Phantom Thief di pojok kanan bawah
+---
+
+<aside class="soundbar" transition:persist aria-label="Kontrol suara">
+  <button
+    type="button"
+    id="bgm-toggle"
+    class="sb-btn sb-bgm"
+    data-no-confirm
+    aria-pressed="false"
+    title="Putar / hentikan backsound Shibuya Groove"
+  >
+    <span class="eq" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+    </span>
+    <span class="sb-label" data-bgm-label>BGM: OFF</span>
+  </button>
+
+  <button
+    type="button"
+    id="sfx-toggle"
+    class="sb-btn sb-sfx"
+    data-no-confirm
+    aria-pressed="false"
+    title="Bisukan / nyalakan efek suara"
+  >
+    <span data-sfx-label>SFX: ON</span>
+  </button>
+</aside>
+
+<script>
+  import { p5Audio, bindInteractiveSounds } from '../scripts/audio';
+
+  bindInteractiveSounds();
+
+  function syncUi() {
+    const bgmBtn = document.getElementById('bgm-toggle');
+    const sfxBtn = document.getElementById('sfx-toggle');
+    const bgmLbl = document.querySelector('[data-bgm-label]');
+    const sfxLbl = document.querySelector('[data-sfx-label]');
+    if (!bgmBtn || !sfxBtn) return;
+
+    const playing = p5Audio.isBgmPlaying();
+    const muted = p5Audio.isMuted();
+
+    bgmBtn.setAttribute('aria-pressed', String(playing));
+    bgmBtn.classList.toggle('is-playing', playing);
+    if (bgmLbl) bgmLbl.textContent = playing ? 'BGM: ON' : 'BGM: OFF';
+
+    sfxBtn.setAttribute('aria-pressed', String(!muted));
+    sfxBtn.classList.toggle('is-muted', muted);
+    if (sfxLbl) sfxLbl.textContent = muted ? 'SFX: MUTE' : 'SFX: ON';
+  }
+
+  document.getElementById('bgm-toggle')?.addEventListener('click', () => {
+    p5Audio.playConfirm();
+    p5Audio.toggleBgm();
+  });
+
+  document.getElementById('sfx-toggle')?.addEventListener('click', () => {
+    p5Audio.toggleMute();
+  });
+
+  window.addEventListener('p5-audio-change', syncUi);
+  document.addEventListener('astro:page-load', syncUi);
+  syncUi();
+</script>
+
+<style>
+  .soundbar {
+    position: fixed;
+    right: clamp(0.75rem, 2.5vw, 1.5rem);
+    bottom: clamp(0.75rem, 2.5vw, 1.5rem);
+    z-index: 60;
+    display: flex;
+    gap: 0.35rem;
+    rotate: -3deg;
+  }
+
+  .sb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.75rem;
+    border: 2px solid var(--white);
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+    box-shadow: 4px 4px 0 var(--red);
+    cursor: pointer;
+    transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .sb-btn:hover {
+    background: var(--red);
+    color: var(--white);
+    transform: translate(-2px, -2px);
+  }
+
+  .sb-bgm.is-playing {
+    background: var(--white);
+    color: var(--black);
+    border-color: var(--black);
+  }
+
+  .sb-sfx.is-muted {
+    opacity: 0.65;
+    text-decoration: line-through;
+  }
+
+  .eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 0.85rem;
+  }
+  .eq i {
+    display: block;
+    width: 3px;
+    height: 30%;
+    background: currentColor;
+  }
+  .is-playing .eq i {
+    animation: bounce 0.55s ease-in-out infinite alternate;
+  }
+  .is-playing .eq i:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .is-playing .eq i:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  .is-playing .eq i:nth-child(4) {
+    animation-delay: 0.36s;
+  }
+
+  @keyframes bounce {
+    from {
+      height: 25%;
+    }
+    to {
+      height: 100%;
+    }
+  }
+</style>

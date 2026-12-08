@@ -1,0 +1,678 @@
+---
+// Modal Kartu Proyek Besar V5 (Expanded Mission Dossier) dengan Multi-Image Carousel
+---
+
+<div
+  class="dossier-overlay"
+  id="dossier-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="dm-title"
+  aria-hidden="true"
+>
+  <div class="dossier-backdrop" id="dm-backdrop"></div>
+
+  <article class="dossier-card" id="dm-card">
+    <!-- Top Bar Misi -->
+    <header class="dm-topbar">
+      <div class="dm-top-meta">
+        <span class="dm-mission" id="dm-mission">MISSION // 01</span>
+        <span class="dm-year" id="dm-year">YEAR 2026</span>
+        <span class="dm-rank" id="dm-rank">RANK S</span>
+      </div>
+      <button type="button" class="dm-close" id="dm-close-btn" data-no-confirm>
+        ESC / CLOSE ✕
+      </button>
+    </header>
+
+    <div class="dm-scroll">
+      <h2 class="dm-title" id="dm-title">PROJECT TITLE</h2>
+
+      <!-- Galeri Interaktif Multi-Gambar -->
+      <div class="dm-carousel-wrap">
+        <div class="dm-visual halftone" id="dm-visual">
+          <!-- Badge penghitung slide di pojok kanan atas -->
+          <span class="dm-slide-counter" id="dm-slide-idx">IMAGE 01 / 03</span>
+
+          <!-- Viewport Gambar / Classified Archive Placeholder -->
+          <div class="dm-viewport" id="dm-viewport">
+            <img src="" alt="" id="dm-img" class="dm-img" />
+            <div class="dm-placeholder" id="dm-placeholder">
+              <span class="dm-ph-badge" id="dm-ph-badge">SLIDE 01 // DASHBOARD VIEW</span>
+              <span class="dm-ph-name" id="dm-ph-name">PROJECT TITLE</span>
+              <span class="dm-ph-sub" id="dm-ph-sub">ASTRO · GSAP</span>
+            </div>
+          </div>
+
+          <!-- Tombol Navigasi Poligon Kiri & Kanan -->
+          <button type="button" class="dm-arrow dm-arrow-prev" id="dm-prev" aria-label="Previous screenshot">
+            &lt; PREV
+          </button>
+          <button type="button" class="dm-arrow dm-arrow-next" id="dm-next" aria-label="Next screenshot">
+            NEXT &gt;
+          </button>
+        </div>
+
+        <!-- Thumbnail Strip & Caption -->
+        <div class="dm-thumb-bar">
+          <div class="dm-thumbs" id="dm-thumbs" role="tablist" aria-label="Pilih screenshot"></div>
+          <p class="p5-briefing dm-slide-caption" id="dm-slide-caption"></p>
+        </div>
+      </div>
+
+      <!-- Detail Briefing (2 Kolom) -->
+      <div class="dm-briefing-grid">
+        <div class="dm-col-left">
+          <section class="dm-section">
+            <h3 class="dm-sec-head" id="dm-obj-title">TARGET OBJECTIVE</h3>
+            <p class="p5-briefing dm-obj-text" id="dm-obj-text"></p>
+          </section>
+
+          <section class="dm-section">
+            <h3 class="dm-sec-head" id="dm-feat-title">EXECUTED FEATURES</h3>
+            <ul class="dm-feat-list" id="dm-feat-list"></ul>
+          </section>
+        </div>
+
+        <aside class="dm-col-right">
+          <div class="dm-role-box">
+            <span class="dm-role-lbl" id="dm-role-lbl">ROLE</span>
+            <span class="dm-role-val" id="dm-role-val">FULLSTACK DEVELOPER</span>
+          </div>
+
+          <div class="dm-arsenal">
+            <h3 class="dm-sec-head" id="dm-arsenal-title">EQUIPPED ARSENAL</h3>
+            <ul class="tags dm-tags" id="dm-tags"></ul>
+          </div>
+
+          <div class="dm-actions">
+            <a class="btn" id="dm-demo-btn" href="#" target="_blank" rel="noopener">
+              LAUNCH LIVE DEMO
+            </a>
+            <a class="btn btn-alt" id="dm-repo-btn" href="#" target="_blank" rel="noopener">
+              INSPECT CODE (GITHUB)
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</div>
+
+<script>
+  import { gsap, prefersReducedMotion } from '../scripts/motion';
+  import { p5Audio } from '../scripts/audio';
+  import { getLang, t } from '../scripts/i18n';
+  import type { ProjectScreenshot } from '../data/translations';
+
+  interface DossierPayload {
+    id: number;
+    rank: string;
+    year: number;
+    tech: string[];
+    screenshots: ProjectScreenshot[];
+    demo: string;
+    repo: string;
+    title: string;
+    objective: string;
+    features: string[];
+    role: string;
+  }
+
+  let currentSlides: ProjectScreenshot[] = [];
+  let slideIdx = 0;
+  let currentProjectTitle = '';
+  let currentProjectTech: string[] = [];
+
+  function renderSlide(animate = true) {
+    const imgEl = document.getElementById('dm-img') as HTMLImageElement | null;
+    const phEl = document.getElementById('dm-placeholder');
+    const phBadge = document.getElementById('dm-ph-badge');
+    const phName = document.getElementById('dm-ph-name');
+    const phSub = document.getElementById('dm-ph-sub');
+    const idxEl = document.getElementById('dm-slide-idx');
+    const capEl = document.getElementById('dm-slide-caption');
+    const viewport = document.getElementById('dm-viewport');
+    const thumbsWrap = document.getElementById('dm-thumbs');
+
+    if (!imgEl || !phEl || !idxEl || !capEl) return;
+    const slide = currentSlides[slideIdx];
+    if (!slide) return;
+
+    const total = String(currentSlides.length).padStart(2, '0');
+    const curr = String(slideIdx + 1).padStart(2, '0');
+    idxEl.textContent = `IMAGE ${curr} / ${total}`;
+
+    const lang = getLang();
+    capEl.textContent = lang === 'en' ? slide.captionEn : slide.captionId;
+
+    if (slide.src) {
+      imgEl.src = slide.src;
+      imgEl.alt = `${currentProjectTitle} - ${slide.label}`;
+      imgEl.style.display = 'block';
+      phEl.style.display = 'none';
+    } else {
+      imgEl.style.display = 'none';
+      phEl.style.display = 'flex';
+      phEl.style.background = `linear-gradient(135deg, ${slide.accent}, #080808)`;
+      if (phBadge) phBadge.textContent = slide.label;
+      if (phName) phName.textContent = currentProjectTitle;
+      if (phSub) phSub.textContent = currentProjectTech.join(' · ');
+    }
+
+    if (thumbsWrap) {
+      thumbsWrap.querySelectorAll('.dm-thumb-btn').forEach((btn, i) => {
+        btn.classList.toggle('is-active', i === slideIdx);
+        btn.setAttribute('aria-selected', String(i === slideIdx));
+      });
+    }
+
+    if (animate && !prefersReducedMotion() && viewport) {
+      gsap.fromTo(
+        viewport,
+        { x: 24, opacity: 0.45 },
+        { x: 0, opacity: 1, duration: 0.2, ease: 'expo.out' }
+      );
+    }
+  }
+
+  function renderThumbnails() {
+    const thumbsWrap = document.getElementById('dm-thumbs');
+    if (!thumbsWrap) return;
+    thumbsWrap.innerHTML = currentSlides
+      .map(
+        (s, i) => `
+        <button
+          type="button"
+          class="dm-thumb-btn ${i === slideIdx ? 'is-active' : ''}"
+          data-slide-target="${i}"
+          role="tab"
+          aria-selected="${i === slideIdx}"
+        >
+          <span class="thumb-num">${String(i + 1).padStart(2, '0')}</span>
+          <span class="thumb-lbl">${s.label.split('//')[1]?.trim() || s.label}</span>
+        </button>`
+      )
+      .join('');
+
+    thumbsWrap.querySelectorAll('.dm-thumb-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = Number(btn.getAttribute('data-slide-target') || 0);
+        if (target !== slideIdx) {
+          slideIdx = target;
+          p5Audio.playHover();
+          renderSlide(true);
+        }
+      });
+    });
+  }
+
+  export function openDossierModal(data: DossierPayload) {
+    const modal = document.getElementById('dossier-modal');
+    const card = document.getElementById('dm-card');
+    if (!modal || !card) return;
+
+    const dict = t(getLang()).projects.modal;
+
+    const set = (id: string, val: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+
+    currentProjectTitle = data.title;
+    currentProjectTech = data.tech;
+
+    set('dm-mission', `MISSION // ${String(data.id + 1).padStart(2, '0')}`);
+    set('dm-year', `YEAR ${data.year}`);
+    set('dm-rank', `RANK ${data.rank}`);
+    set('dm-title', data.title);
+    set('dm-obj-title', dict.objectiveTitle);
+    set('dm-obj-text', data.objective);
+    set('dm-feat-title', dict.featuresTitle);
+    set('dm-arsenal-title', dict.arsenalTitle);
+    set('dm-role-lbl', dict.roleLabel);
+    set('dm-role-val', data.role);
+    set('dm-close-btn', dict.close);
+    set('dm-prev', dict.prev);
+    set('dm-next', dict.next);
+
+    const featList = document.getElementById('dm-feat-list');
+    if (featList) {
+      featList.innerHTML = data.features
+        .map((f) => `<li class="p5-briefing"><span class="dm-arr">▶</span><span>${f}</span></li>`)
+        .join('');
+    }
+
+    const tagsEl = document.getElementById('dm-tags');
+    if (tagsEl) {
+      tagsEl.innerHTML = data.tech.map((tk) => `<li>${tk}</li>`).join('');
+    }
+
+    const demoBtn = document.getElementById('dm-demo-btn') as HTMLAnchorElement | null;
+    const repoBtn = document.getElementById('dm-repo-btn') as HTMLAnchorElement | null;
+    if (demoBtn) {
+      if (data.demo) {
+        demoBtn.href = data.demo;
+        demoBtn.textContent = dict.launchDemo;
+        demoBtn.classList.remove('is-disabled');
+        demoBtn.setAttribute('aria-disabled', 'false');
+      } else {
+        demoBtn.href = '#';
+        demoBtn.textContent = t(getLang()).projects.demoPrivate;
+        demoBtn.classList.add('is-disabled');
+        demoBtn.setAttribute('aria-disabled', 'true');
+      }
+    }
+    if (repoBtn) {
+      repoBtn.href = data.repo;
+      repoBtn.textContent = dict.inspectCode;
+    }
+
+    currentSlides =
+      data.screenshots && data.screenshots.length > 0
+        ? data.screenshots
+        : [
+            {
+              src: '',
+              label: 'SLIDE 01 // ARCHIVE',
+              captionId: data.title,
+              captionEn: data.title,
+              accent: '#e60012',
+            },
+          ];
+    slideIdx = 0;
+    renderThumbnails();
+    renderSlide(false);
+
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+
+    if (!prefersReducedMotion()) {
+      gsap.fromTo(
+        card,
+        { x: 90, y: -40, skewX: -6, scale: 0.88, opacity: 0 },
+        { x: 0, y: 0, skewX: 0, scale: 1, opacity: 1, duration: 0.28, ease: 'expo.out' }
+      );
+    }
+  }
+
+  function prevSlide() {
+    if (currentSlides.length < 2) return;
+    slideIdx = (slideIdx - 1 + currentSlides.length) % currentSlides.length;
+    p5Audio.playHover();
+    renderSlide(true);
+  }
+
+  function nextSlide() {
+    if (currentSlides.length < 2) return;
+    slideIdx = (slideIdx + 1) % currentSlides.length;
+    p5Audio.playHover();
+    renderSlide(true);
+  }
+
+  function closeDossierModal() {
+    const modal = document.getElementById('dossier-modal');
+    const card = document.getElementById('dm-card');
+    if (!modal || !modal.classList.contains('is-open')) return;
+
+    p5Audio.playBack();
+
+    if (prefersReducedMotion() || !card) {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      return;
+    }
+
+    gsap.to(card, {
+      x: -70,
+      scale: 0.9,
+      opacity: 0,
+      duration: 0.18,
+      ease: 'expo.in',
+      onComplete: () => {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+      },
+    });
+  }
+
+  function bindDossierEvents() {
+    document.getElementById('dm-close-btn')?.addEventListener('click', closeDossierModal);
+    document.getElementById('dm-backdrop')?.addEventListener('click', closeDossierModal);
+    document.getElementById('dm-prev')?.addEventListener('click', prevSlide);
+    document.getElementById('dm-next')?.addEventListener('click', nextSlide);
+  }
+
+  if (!(window as any).__p5DossierGlobalBound) {
+    (window as any).__p5DossierGlobalBound = true;
+    window.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('dossier-modal');
+      if (!modal?.classList.contains('is-open')) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDossierModal();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextSlide();
+      }
+    });
+    window.addEventListener('p5-open-dossier', ((e: CustomEvent<DossierPayload>) => {
+      openDossierModal(e.detail);
+    }) as EventListener);
+  }
+
+  document.addEventListener('astro:page-load', bindDossierEvents);
+  bindDossierEvents();
+</script>
+
+<style>
+  .dossier-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: grid;
+    place-items: center;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .dossier-overlay.is-open {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .dossier-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(4px);
+  }
+
+  .dossier-card {
+    position: relative;
+    z-index: 2;
+    width: 92vw;
+    max-width: 920px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    background: #080808;
+    color: var(--white);
+    border: 4px solid var(--white);
+    clip-path: polygon(1% 0, 100% 1.2%, 99% 100%, 0 98.8%);
+    box-shadow: 14px 14px 0 var(--red);
+    overflow: hidden;
+  }
+
+  .dm-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1.35rem;
+    background: #050505;
+    border-bottom: 3px solid var(--red);
+  }
+  .dm-top-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .dm-mission {
+    padding: 0.12rem 0.6rem;
+    background: var(--red);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.95rem;
+    transform: skewX(-12deg);
+  }
+  .dm-year {
+    font-family: var(--f-heavy);
+    font-size: 0.82rem;
+    color: var(--cyan);
+  }
+  .dm-rank {
+    padding: 0.12rem 0.6rem;
+    background: var(--yellow);
+    color: var(--black);
+    font-family: var(--f-display);
+    font-size: 0.95rem;
+    transform: skewX(-12deg);
+  }
+
+  .dm-close {
+    padding: 0.28rem 0.9rem;
+    border: 2px solid var(--white);
+    background: var(--red);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    transform: skewX(-12deg);
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .dm-close:hover {
+    background: var(--yellow);
+    color: var(--black);
+    border-color: var(--black);
+  }
+
+  .dm-scroll {
+    padding: clamp(1.1rem, 3vw, 1.85rem);
+    overflow-y: auto;
+  }
+
+  .dm-title {
+    font-family: var(--f-display);
+    font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+    line-height: 1;
+    margin-bottom: 1rem;
+    text-shadow: 4px 4px 0 var(--red);
+  }
+
+  /* === MULTI-IMAGE CAROUSEL === */
+  .dm-carousel-wrap {
+    margin-bottom: 1.4rem;
+  }
+  .dm-visual {
+    position: relative;
+    border: 3px solid var(--white);
+    background-color: #101010;
+    clip-path: polygon(0 2%, 100% 0, 99% 98%, 1% 100%);
+    overflow: hidden;
+  }
+  .dm-slide-counter {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.85rem;
+    z-index: 4;
+    padding: 0.14rem 0.6rem;
+    background: var(--black);
+    color: var(--yellow);
+    border: 2px solid var(--yellow);
+    font-family: var(--f-display);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    transform: skewX(-12deg);
+  }
+  .dm-viewport {
+    width: 100%;
+  }
+  .dm-img {
+    display: none;
+    width: 100%;
+    max-height: 290px;
+    object-fit: cover;
+  }
+  .dm-placeholder {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 195px;
+    padding: 1.8rem 4.5rem;
+  }
+  .dm-ph-badge {
+    font-family: var(--f-heavy);
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    color: var(--yellow);
+  }
+  .dm-ph-name {
+    font-family: var(--f-display);
+    font-size: clamp(1.5rem, 2.8vw, 2.3rem);
+    line-height: 1;
+    text-shadow: 4px 4px 0 var(--black);
+  }
+  .dm-ph-sub {
+    font-family: var(--f-heavy);
+    font-size: 0.85rem;
+    color: var(--cyan);
+  }
+
+  .dm-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%) skewX(-10deg);
+    z-index: 4;
+    padding: 0.35rem 0.7rem;
+    border: 2px solid var(--white);
+    background: rgb(5 5 5 / 0.9);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.88rem;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--red);
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .dm-arrow:hover {
+    background: var(--yellow);
+    color: var(--black);
+    border-color: var(--black);
+  }
+  .dm-arrow-prev { left: 0.65rem; }
+  .dm-arrow-next { right: 0.65rem; }
+
+  .dm-thumb-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+  }
+  .dm-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .dm-thumbs :global(.dm-thumb-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.22rem 0.65rem;
+    border: 2px solid rgb(244 244 244 / 0.45);
+    background: #121212;
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    transform: skewX(-10deg);
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .dm-thumbs :global(.dm-thumb-btn.is-active),
+  .dm-thumbs :global(.dm-thumb-btn:hover) {
+    background: var(--red);
+    border-color: var(--yellow);
+    color: var(--white);
+  }
+  .dm-thumbs :global(.thumb-num) {
+    color: var(--yellow);
+  }
+  .dm-slide-caption {
+    margin: 0;
+    font-size: 0.9rem !important;
+    color: var(--cyan);
+  }
+
+  .dm-briefing-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: clamp(1.25rem, 3vw, 2.2rem);
+    align-items: start;
+  }
+  .dm-section { margin-bottom: 1.2rem; }
+  .dm-sec-head {
+    display: inline-block;
+    margin-bottom: 0.55rem;
+    padding: 0.12rem 0.65rem;
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--f-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    transform: skewX(-12deg);
+  }
+  .dm-feat-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .dm-feat-list :global(li) {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    color: rgb(244 244 244 / 0.92);
+  }
+  .dm-feat-list :global(.dm-arr) {
+    color: var(--yellow);
+    font-size: 0.85rem;
+    margin-top: 0.15rem;
+  }
+
+  .dm-col-right {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1rem;
+    background: #121212;
+    border: 2px solid var(--white);
+  }
+  .dm-role-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .dm-role-lbl {
+    font-family: var(--f-display);
+    font-size: 0.8rem;
+    color: var(--cyan);
+  }
+  .dm-role-val {
+    font-family: var(--f-heavy);
+    font-size: 0.95rem;
+    color: var(--yellow);
+  }
+  .dm-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .dm-actions .is-disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  @media (max-width: 780px) {
+    .dm-briefing-grid { grid-template-columns: 1fr; }
+    .dm-placeholder { padding: 1.4rem 1.2rem; }
+  }
+</style>

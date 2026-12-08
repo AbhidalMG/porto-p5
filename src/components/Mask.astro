@@ -1,0 +1,16 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+
+<svg class={cls} viewBox="0 0 200 100" aria-hidden="true" focusable="false">
+  <path
+    fill="currentColor"
+    fill-rule="evenodd"
+    d="M8 32 Q42 4 100 26 Q158 4 192 32 Q198 62 160 78 Q128 90 100 66 Q72 90 40 78 Q2 62 8 32 Z
+       M42 42 Q64 28 82 46 Q64 60 42 50 Z
+       M158 42 Q136 28 118 46 Q136 60 158 50 Z"
+  ></path>
+</svg>

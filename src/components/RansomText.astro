@@ -1,0 +1,98 @@
+---
+// Komponen RansomText V5: Word-level wrapping + Character-level chaos dengan style global agar konsisten saat re-render ID/EN
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'p' | 'span';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  class?: string;
+  [key: string]: unknown;
+}
+const { text, as: Tag = 'h1', size = 'lg', class: cls, ...rest } = Astro.props;
+
+const boxes = ['box-black', 'box-white', 'box-red'];
+let charCounter = 0;
+
+const words = text.trim().split(/\s+/).map((word) => {
+  const chars = [...word].map((ch) => {
+    const idx = charCounter++;
+    const code = ch.charCodeAt(0);
+    const rot = ((idx * 37 + code * 13) % 11) - 5;
+    const scale = (0.95 + (((idx * 17 + code) % 18) / 100)).toFixed(2);
+    const box = boxes[(idx + (code % 3)) % boxes.length];
+    return { ch, rot, scale, box };
+  });
+  return chars;
+});
+---
+
+<Tag class:list={['rt-wrap', `rt-${size}`, cls]} aria-label={text} {...rest}>
+  {
+    words.map((chars) => (
+      <span class="rt-word" aria-hidden="true">
+        {chars.map((c) => (
+          <span
+            class:list={['rt-char', c.box]}
+            style={`--rot:${c.rot}deg; --sc:${c.scale};`}
+          >
+            {c.ch}
+          </span>
+        ))}
+      </span>
+    ))
+  }
+</Tag>
+
+<style is:global>
+  .rt-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.28em 0.36em;
+    margin: 0;
+    font-weight: 400;
+    line-height: 1.05;
+  }
+  .rt-sm {
+    font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+  }
+  .rt-md {
+    font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+  }
+  .rt-lg {
+    font-size: clamp(2.2rem, 5.2vw, 3.9rem);
+  }
+  .rt-xl {
+    font-size: clamp(2.8rem, 6.8vw, 5.2rem);
+  }
+
+  .rt-word {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    gap: 0.04em;
+  }
+
+  .rt-char {
+    display: inline-block;
+    padding: 0.05em 0.14em;
+    font-family: var(--f-p5, var(--f-display));
+    transform: rotate(var(--rot)) scale(var(--sc));
+    line-height: 0.95;
+  }
+
+  .rt-char.box-black {
+    background: var(--black);
+    color: var(--white);
+    box-shadow: 0.06em 0.06em 0 var(--red);
+  }
+  .rt-char.box-white {
+    background: var(--white);
+    color: var(--black);
+    box-shadow: 0.06em 0.06em 0 var(--black);
+  }
+  .rt-char.box-red {
+    background: var(--red);
+    color: var(--white);
+    box-shadow: 0.06em 0.06em 0 var(--black);
+  }
+</style>

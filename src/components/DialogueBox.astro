@@ -1,0 +1,142 @@
+---
+// Kotak dialog karakter bergaya percakapan Persona 5:
+// Potret bust-up Phantom Thief di bingkai miring + kotak balon hitam-putih bergerigi
+import PhantomFigure from './PhantomFigure.astro';
+
+interface Props {
+  speaker: string;
+  codename?: string;
+  text: string;
+}
+const { speaker, codename = 'CODENAME: CODER', text } = Astro.props;
+---
+
+<aside class="p5-dialog" aria-label={`Pesan dari ${speaker}`}>
+  <div class="dlg-portrait" aria-hidden="true">
+    <div class="dlg-portrait-frame">
+      <PhantomFigure variant="bust" />
+    </div>
+  </div>
+
+  <div class="dlg-box">
+    <div class="dlg-nameplate">
+      <span class="dlg-speaker">{speaker}</span>
+      <span class="dlg-code">{codename}</span>
+    </div>
+    <div class="dlg-bubble">
+      <p>{text}</p>
+      <span class="dlg-caret" aria-hidden="true">▼</span>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .p5-dialog {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 0.75rem;
+    max-width: 46rem;
+    margin: 2.5rem 0 0;
+  }
+
+  .dlg-portrait {
+    position: relative;
+    width: clamp(6.5rem, 15vw, 9.5rem);
+    rotate: -4deg;
+  }
+  .dlg-portrait::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--white);
+    translate: -6px 6px;
+    clip-path: polygon(8% 0, 100% 6%, 92% 100%, 0 94%);
+  }
+  .dlg-portrait-frame {
+    position: relative;
+    overflow: hidden;
+    border: 3px solid var(--black);
+    background: var(--red);
+    clip-path: polygon(8% 0, 100% 6%, 92% 100%, 0 94%);
+  }
+  .dlg-portrait-frame :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .dlg-box {
+    position: relative;
+  }
+
+  .dlg-nameplate {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0 0 -0.45rem 0.6rem;
+    padding: 0.18rem 0.85rem;
+    position: relative;
+    z-index: 2;
+    background: var(--white);
+    color: var(--black);
+    border: 3px solid var(--black);
+    transform: skewX(-14deg) rotate(-2deg);
+    box-shadow: 4px 4px 0 var(--red);
+  }
+  .dlg-speaker {
+    font-family: var(--f-display);
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .dlg-code {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--red);
+  }
+
+  .dlg-bubble {
+    position: relative;
+    padding: 1.35rem 1.6rem 1.15rem;
+    background: var(--black);
+    color: var(--white);
+    border: 3.5px solid var(--white);
+    clip-path: polygon(0 8%, 99% 0, 100% 92%, 2% 100%);
+    box-shadow: 8px 8px 0 var(--red);
+  }
+  .dlg-bubble p {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+  .dlg-caret {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.45rem;
+    color: var(--red);
+    font-size: 0.85rem;
+    animation: caret-bob 0.65s ease-in-out infinite alternate;
+  }
+
+  @keyframes caret-bob {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(4px);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .p5-dialog {
+      grid-template-columns: 1fr;
+    }
+    .dlg-portrait {
+      width: 6.25rem;
+      margin-bottom: -1rem;
+      z-index: 3;
+    }
+  }
+</style>

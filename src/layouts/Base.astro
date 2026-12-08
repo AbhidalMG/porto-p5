@@ -1,0 +1,55 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import PersistentHud from '../components/PersistentHud.astro';
+import Transition from '../components/Transition.astro';
+import PhantomCursor from '../components/PhantomCursor.astro';
+import profile from '../data/profile.json';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  home?: boolean;
+}
+const { title, description = `${profile.name}, ${profile.role}. ${profile.tagline}`, home = false } =
+  Astro.props;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&family=Archivo+Black&family=Bangers&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,800&family=Chakra+Petch:wght@500;600;700&family=Rajdhani:wght@600;700&display=swap"
+    />
+    <title>{title}</title>
+    <ClientRouter fallback="none" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Lewati ke konten</a>
+    {
+      !home && <div class="p5-grunge inner-bg" aria-hidden="true" />
+    }
+    <main id="main" class="hud-stage">
+      <slot />
+    </main>
+    <PersistentHud />
+    <PhantomCursor />
+    <Transition />
+  </body>
+</html>
+
+<style is:global>
+  .inner-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+</style>

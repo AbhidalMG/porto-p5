@@ -1,0 +1,694 @@
+---
+import Base from '../layouts/Base.astro';
+import P5StarCluster from '../components/P5StarCluster.astro';
+import PhantomFigure from '../components/PhantomFigure.astro';
+import RansomText from '../components/RansomText.astro';
+import P5PunkOrnament from '../components/P5PunkOrnament.astro';
+import profile from '../data/profile.json';
+import { translations } from '../data/translations';
+
+const menu = [
+  {
+    key: 'profile' as const,
+    href: '/about',
+    label: translations.id.nav.profile,
+    arc: 'translateX(-24px) rotate(-2deg)',
+  },
+  {
+    key: 'experience' as const,
+    href: '/experience',
+    label: translations.id.nav.experience,
+    arc: 'translateX(8px) rotate(1.2deg)',
+  },
+  {
+    key: 'projects' as const,
+    href: '/projects',
+    label: translations.id.nav.projects,
+    arc: 'translateX(18px) rotate(-1deg)',
+  },
+  {
+    key: 'skills' as const,
+    href: '/skills',
+    label: translations.id.nav.skills,
+    arc: 'translateX(6px) rotate(1.5deg)',
+  },
+  {
+    key: 'contact' as const,
+    href: '/contact',
+    label: translations.id.nav.contact,
+    arc: 'translateX(-20px) rotate(-1.8deg)',
+  },
+];
+
+function splitMenuLetters(word: string, itemIdx: number) {
+  return [...word].map((ch, charIdx) => {
+    const rot = ((itemIdx * 19 + charIdx * 37) % 11) - 5;
+    const sc = (0.95 + (((itemIdx * 11 + charIdx * 17) % 18) / 100)).toFixed(2);
+    return { ch, rot, sc, isFirst: charIdx === 0 };
+  });
+}
+---
+
+<Base title={`${profile.name}: Persona 5 Command Hub`} home>
+  <section class="hub-v3" id="command-hub">
+    <!-- LAYER 0 (z-index: 1) -->
+    <div class="layer-0" aria-hidden="true">
+      <div class="hub-sunburst"></div>
+      <div class="hub-benday"></div>
+    </div>
+
+    <!-- LAYER 1 (z-index: 2) -->
+    <div class="layer-1" aria-hidden="true" data-parallax-stars>
+      <svg class="jagged-shards" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <polygon
+          fill="#080808"
+          points="-60,720 420,420 480,455 960,120 1500,-40 1500,85 980,245 510,565 445,530 -60,840"
+        />
+        <polygon
+          fill="#262626"
+          points="180,940 680,530 740,560 1240,180 1500,45 1500,140 1265,280 760,645 700,615 260,940"
+        />
+        <polygon
+          fill="#080808"
+          points="-40,180 310,60 340,95 620,-20 660,30 355,165 320,130 -40,255"
+        />
+      </svg>
+
+      <div class="zone-left">
+        <P5StarCluster zone="left" />
+      </div>
+      <div class="zone-char">
+        <P5StarCluster zone="char" />
+      </div>
+      <div class="zone-corner">
+        <P5StarCluster zone="corner" />
+      </div>
+    </div>
+
+    <!-- Dekorasi Sisi Kanan Persona 5 Pause Menu V7 (z-index: 2, di bawah Joker & menu utama) -->
+    <P5PunkOrnament variant="home" />
+
+    <!-- LAYER 2 (z-index: 3): Joker digeser 6-8% lebih ke kanan (left: 54%) -->
+    <div class="layer-2" aria-hidden="true" data-parallax-char>
+      <div class="joker-render-wrap">
+        <img
+          src="/assets/p5/joker-menu-render.png"
+          alt=""
+          class="joker-png"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <div class="joker-fallback">
+          <PhantomFigure variant="full" class="hub-char-svg" />
+        </div>
+      </div>
+    </div>
+
+    <!-- LAYER 3 (z-index: 10): 5 Pita Menu Tengah Melengkung -->
+    <div class="layer-3">
+      <header class="hub-v3-header">
+        <div class="hub-v3-name">
+          <RansomText text={profile.name} as="h1" size="xl" />
+        </div>
+        <p class="hub-v3-role" id="hub-role-pill">{profile.role}</p>
+      </header>
+
+      <nav class="v3-menu" aria-label="Menu utama Phantom">
+        {
+          menu.map((m, i) => {
+            const letters = splitMenuLetters(m.label, i);
+            return (
+              <a
+                class="v3-item"
+                href={m.href}
+                data-menu-key={m.key}
+                data-index={i}
+                style={`--arc:${m.arc};`}
+              >
+                <svg class="v3-hand" viewBox="0 0 64 42" aria-hidden="true">
+                  <polygon fill="#050505" points="4,16 38,14 34,4 62,21 34,38 38,28 4,26" transform="translate(3 3)" />
+                  <polygon fill="#e60012" stroke="#ffffff" stroke-width="2.5" points="4,16 38,14 34,4 62,21 34,38 38,28 4,26" />
+                </svg>
+
+                <span class="v3-jitter-layer" aria-hidden="true">
+                  <span class="vj-poly vj-cyan" />
+                  <span class="vj-poly vj-red" />
+                </span>
+
+                <span class="v3-ribbon">
+                  <span class="v3-word" data-word-target aria-label={m.label}>
+                    {letters.map((l) => (
+                      <span
+                        class:list={['v3-letter', { 'is-first': l.isFirst }]}
+                        style={`--lrot:${l.rot}deg; --lsc:${l.sc};`}
+                      >
+                        {l.ch}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              </a>
+            );
+          })
+        }
+      </nav>
+    </div>
+
+    <!-- LAYER 4 (z-index: 50): MORGAN'S HINT -->
+    <div class="morgana-hint-v3" aria-live="polite">
+      <div class="morgana-popout" aria-hidden="true">
+        <img
+          src="/assets/p5/morgana-hud.png"
+          alt=""
+          class="morgana-png"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <svg class="morgana-svg" viewBox="0 0 72 72">
+          <polygon fill="#050505" stroke="#ffffff" stroke-width="2.5" points="8,6 26,22 46,22 64,6 62,52 36,68 10,52" />
+          <polygon fill="#f4f4f4" points="16,38 56,38 50,56 36,64 22,56" />
+          <ellipse cx="25" cy="33" rx="7" ry="5.5" fill="#00f0ff" />
+          <ellipse cx="47" cy="33" rx="7" ry="5.5" fill="#00f0ff" />
+          <circle cx="25" cy="33" r="2.6" fill="#050505" />
+          <circle cx="47" cy="33" r="2.6" fill="#050505" />
+          <polygon fill="#ffe600" points="29,58 43,58 40,66 32,66" />
+        </svg>
+      </div>
+      <div class="morgana-text-col">
+        <span class="morgana-tag">MORGAN'S HINT</span>
+        <p class="morgana-msg" id="hub-desc-text">{translations.id.hud.hintDefault}</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { gsap, prefersReducedMotion } from '../scripts/motion';
+  import { getLang, t } from '../scripts/i18n';
+
+  function renderWordChaos(word: string, itemIdx: number) {
+    return [...word]
+      .map((ch, charIdx) => {
+        const rot = ((itemIdx * 19 + charIdx * 37) % 11) - 5;
+        const sc = (0.95 + (((itemIdx * 11 + charIdx * 17) % 18) / 100)).toFixed(2);
+        return `<span class="v3-letter ${charIdx === 0 ? 'is-first' : ''}" style="--lrot:${rot}deg; --lsc:${sc};">${ch}</span>`;
+      })
+      .join('');
+  }
+
+  function initHubV4() {
+    const hub = document.getElementById('command-hub');
+    if (!hub) return;
+
+    const reduced = prefersReducedMotion();
+    const descEl = document.getElementById('hub-desc-text');
+    const rolePill = document.getElementById('hub-role-pill');
+    const items = hub.querySelectorAll('.v3-item');
+    const starsWrap = hub.querySelector('[data-parallax-stars]') as HTMLElement | null;
+    const charWrap = hub.querySelector('[data-parallax-char]') as HTMLElement | null;
+
+    let activeKey: string | null = null;
+
+    const applyHubLang = () => {
+      const dict = t(getLang());
+      if (rolePill) rolePill.textContent = dict.profile.role;
+      items.forEach((item) => {
+        const key = item.getAttribute('data-menu-key') as keyof typeof dict.nav | null;
+        const idx = Number(item.getAttribute('data-index') || 0);
+        const wordEl = item.querySelector('[data-word-target]');
+        if (key && dict.nav[key] && wordEl) {
+          const label = dict.nav[key];
+          wordEl.setAttribute('aria-label', label);
+          wordEl.innerHTML = renderWordChaos(label, idx);
+        }
+      });
+      if (descEl) {
+        descEl.textContent = activeKey
+          ? dict.hud.hints[activeKey as keyof typeof dict.hud.hints]
+          : dict.hud.hintDefault;
+      }
+    };
+
+    applyHubLang();
+    window.addEventListener('p5-lang-change', applyHubLang);
+
+    if (!reduced) {
+      const starNodes = hub.querySelectorAll('.cluster-star-node');
+      starNodes.forEach((node, idx) => {
+        const dir = idx % 2 === 0 ? 15 : -15;
+        gsap.to(node, {
+          rotation: `+=${dir}`,
+          scale: idx % 3 === 0 ? 1.08 : 0.94,
+          duration: 3.5 + (idx % 4) * 0.8,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+          delay: (idx % 5) * 0.25,
+        });
+      });
+
+      if (starsWrap && charWrap) {
+        const stX = gsap.quickTo(starsWrap, 'x', { duration: 0.45, ease: 'expo.out' });
+        const stY = gsap.quickTo(starsWrap, 'y', { duration: 0.45, ease: 'expo.out' });
+        const chX = gsap.quickTo(charWrap, 'x', { duration: 0.4, ease: 'expo.out' });
+        const chY = gsap.quickTo(charWrap, 'y', { duration: 0.4, ease: 'expo.out' });
+
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+            const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+            stX(nx * -22);
+            stY(ny * -16);
+            chX(nx * 14);
+            chY(ny * 8);
+          },
+          { passive: true }
+        );
+      }
+    }
+
+    let jitterTimer: number | null = null;
+    let typeTimer: number | null = null;
+
+    const stopJitter = () => {
+      if (jitterTimer !== null) {
+        clearInterval(jitterTimer);
+        jitterTimer = null;
+      }
+    };
+
+    const typeText = (text: string) => {
+      if (!descEl) return;
+      if (typeTimer !== null) clearInterval(typeTimer);
+      if (reduced) {
+        descEl.textContent = text;
+        return;
+      }
+      gsap.fromTo(descEl, { x: 14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.12, ease: 'expo.out' });
+      let idx = 0;
+      descEl.textContent = '';
+      typeTimer = window.setInterval(() => {
+        idx += 2;
+        descEl.textContent = text.slice(0, idx);
+        if (idx >= text.length && typeTimer !== null) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+      }, 12);
+    };
+
+    items.forEach((item) => {
+      const polys = item.querySelectorAll('.vj-poly');
+      const key = item.getAttribute('data-menu-key') as keyof typeof translations.id.hud.hints | null;
+
+      const onEnter = () => {
+        activeKey = key;
+        if (key) {
+          const hint = t(getLang()).hud.hints[key];
+          if (hint) typeText(hint);
+        }
+        if (reduced) return;
+
+        stopJitter();
+        const doJitter = () => {
+          polys.forEach((p) => {
+            const jx = (Math.random() - 0.5) * 5;
+            const jy = (Math.random() - 0.5) * 5;
+            gsap.set(p, { x: jx, y: jy });
+          });
+        };
+        doJitter();
+        jitterTimer = window.setInterval(doJitter, 80);
+      };
+
+      const onLeave = () => {
+        stopJitter();
+        polys.forEach((p) => gsap.set(p, { x: 0, y: 0 }));
+      };
+
+      item.addEventListener('pointerenter', onEnter);
+      item.addEventListener('focus', onEnter);
+      item.addEventListener('pointerleave', onLeave);
+      item.addEventListener('blur', onLeave);
+    });
+
+    if (!reduced) {
+      gsap
+        .timeline()
+        .from('.joker-render-wrap', { x: 80, opacity: 0, duration: 0.42, ease: 'expo.out' })
+        .from('.hub-v3-header', { y: -28, opacity: 0, duration: 0.34, ease: 'expo.out' }, '-=0.32')
+        .from('.v3-item', { x: -36, opacity: 0, duration: 0.26, stagger: 0.045, ease: 'expo.out' }, '-=0.25')
+        .from('.morgana-hint-v3', { y: 28, opacity: 0, duration: 0.28, ease: 'expo.out' }, '-=0.18');
+    }
+  }
+
+  document.addEventListener('astro:page-load', initHubV4);
+</script>
+
+<style>
+  .hub-v3 {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 620px;
+    overflow: hidden;
+    background: #d90012;
+    color: var(--white);
+  }
+
+  .layer-0 {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .hub-sunburst {
+    position: absolute;
+    inset: -45vmax;
+    opacity: 0.16;
+    background: repeating-conic-gradient(
+      from 0deg,
+      #050505 0deg 6deg,
+      transparent 6deg 16deg
+    );
+    animation: hub-spin-v3 80s linear infinite;
+  }
+  @keyframes hub-spin-v3 {
+    to { transform: rotate(360deg); }
+  }
+  .hub-benday {
+    position: absolute;
+    inset: 0;
+    opacity: 0.15;
+    background-image: radial-gradient(circle, #050505 1.6px, transparent 1.9px);
+    background-size: 9px 9px;
+  }
+
+  .layer-1 {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .jagged-shards {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.88;
+  }
+  .zone-left {
+    position: absolute;
+    top: 8vh;
+    left: clamp(1vw, 4vw, 4rem);
+    width: clamp(220px, 28vw, 380px);
+  }
+  .zone-char {
+    position: absolute;
+    top: 10vh;
+    left: 48%;
+    width: clamp(280px, 34vw, 460px);
+  }
+  .zone-corner {
+    position: absolute;
+    right: 1vw;
+    bottom: 2vh;
+    width: clamp(160px, 18vw, 250px);
+  }
+
+  /* Joker digeser ke kanan (left: 54%) agar tidak bertabrakan dengan kursor tangan */
+  .layer-2 {
+    position: absolute;
+    left: 54%;
+    bottom: -2vh;
+    z-index: 3;
+    transform: translateX(-16%);
+    height: 96vh;
+    width: min(56vw, 740px);
+    pointer-events: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    will-change: transform;
+  }
+  .joker-render-wrap {
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .joker-png {
+    height: 100%;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+    filter: drop-shadow(-6px 0px 0px #050505) drop-shadow(4px -2px 0px #ffffff);
+  }
+  .joker-fallback {
+    display: none;
+    height: 100%;
+  }
+  .joker-fallback :global(.hub-char-svg) {
+    height: 100%;
+    width: auto;
+    filter: drop-shadow(-6px 0px 0px #050505) drop-shadow(4px -2px 0px #ffffff);
+  }
+
+  .layer-3 {
+    position: relative;
+    z-index: 10;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem var(--gutter) 5.2rem;
+  }
+
+  .hub-v3-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 1.15rem;
+    transform: rotate(-3deg) scale(1.04);
+  }
+  .hub-v3-name {
+    margin: 0 auto;
+  }
+  .hub-v3-role {
+    margin: 0.45rem 0 0;
+    padding: 0.16em 0.85em;
+    background: #080808;
+    color: var(--yellow);
+    border: 2px solid var(--white);
+    font-family: var(--f-heavy);
+    font-size: clamp(0.7rem, 1.2vw, 0.88rem);
+    letter-spacing: 0.08em;
+    transform: skewX(-12deg);
+    box-shadow: 4px 4px 0 #000000;
+  }
+
+  .v3-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .v3-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transform: var(--arc);
+    transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    outline: none;
+  }
+
+  .v3-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    clip-path: polygon(4% 0%, 100% 6%, 96% 100%, 0% 92%);
+    transform: translate(5px, 5px);
+    z-index: 0;
+    opacity: 0.9;
+    transition: opacity 0.12s ease;
+  }
+
+  .v3-ribbon {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.28rem 1.65rem;
+    background: #080808;
+    clip-path: polygon(4% 0%, 100% 6%, 96% 100%, 0% 92%);
+    filter: drop-shadow(5px 5px 0px #000000);
+    transition: background-color 0.12s ease;
+  }
+
+  .v3-word {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.03em;
+  }
+
+  .v3-word :global(.v3-letter) {
+    display: inline-block;
+    font-family: var(--f-p5, var(--f-display));
+    font-size: clamp(2.15rem, 4vw, 3.45rem);
+    line-height: 0.95;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+    transform: rotate(var(--lrot)) scale(var(--lsc));
+    transition: color 0.12s ease;
+  }
+
+  .v3-jitter-layer {
+    position: absolute;
+    inset: -7px -14px;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.1s ease;
+  }
+  .vj-poly {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(4% 0%, 100% 6%, 96% 100%, 0% 92%);
+  }
+  .vj-cyan {
+    background: #00f0ff;
+    transform: translate(-6px, -4px);
+  }
+  .vj-red {
+    background: #e60012;
+    transform: translate(6px, 5px);
+  }
+
+  /* Kursor tangan merah P5 berada di atas render Joker (z-index: 25) + outline kontras tinggi */
+  .v3-hand {
+    position: absolute;
+    right: calc(100% + 0.55rem);
+    z-index: 25;
+    width: clamp(40px, 4.4vw, 56px);
+    height: auto;
+    opacity: 0;
+    transform: translateX(-18px) rotate(-6deg);
+    filter: drop-shadow(3px 3px 0px #000000) drop-shadow(-1px -1px 0px #ffffff);
+    transition: opacity 0.12s ease, transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .v3-item:hover,
+  .v3-item:focus-visible {
+    z-index: 25;
+    transform: var(--arc) scale(1.13) rotate(-2deg);
+  }
+  .v3-item:hover::before,
+  .v3-item:focus-visible::before {
+    opacity: 0;
+  }
+  .v3-item:hover .v3-jitter-layer,
+  .v3-item:focus-visible .v3-jitter-layer {
+    opacity: 1;
+  }
+  .v3-item:hover .v3-ribbon,
+  .v3-item:focus-visible .v3-ribbon {
+    background: #ffffff;
+  }
+  .v3-item:hover .v3-word :global(.v3-letter),
+  .v3-item:focus-visible .v3-word :global(.v3-letter) {
+    color: #050505;
+  }
+  .v3-item:hover .v3-word :global(.v3-letter.is-first),
+  .v3-item:focus-visible .v3-word :global(.v3-letter.is-first) {
+    color: #e60012;
+  }
+  .v3-item:hover .v3-hand,
+  .v3-item:focus-visible .v3-hand {
+    opacity: 1;
+    transform: translateX(0) rotate(-3deg);
+  }
+
+  .morgana-hint-v3 {
+    position: fixed;
+    left: 50%;
+    bottom: clamp(0.85rem, 2.5vh, 1.5rem);
+    transform: translateX(-50%) skewX(-10deg);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: min(88vw, 540px);
+    padding: 0.48rem 1.1rem 0.48rem 4.3rem;
+    background: #080808;
+    border: 3px solid var(--white);
+    box-shadow: 6px 6px 0 #000000;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .morgana-popout {
+    position: absolute;
+    left: -14px;
+    bottom: -4px;
+    width: 72px;
+    height: 72px;
+    transform: skewX(10deg) rotate(-5deg);
+    filter: drop-shadow(3px 3px 0 #000000);
+    pointer-events: none;
+  }
+  .morgana-png {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .morgana-svg {
+    display: none;
+    width: 100%;
+    height: 100%;
+  }
+  .morgana-text-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.08rem;
+    min-width: 0;
+  }
+  .morgana-tag {
+    font-family: var(--f-display);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+  }
+  .morgana-msg {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 780px) {
+    .layer-2 {
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0.35;
+      width: 90vw;
+    }
+    .zone-left {
+      width: 55vw;
+      opacity: 0.65;
+    }
+    .morgana-hint-v3 {
+      display: none;
+    }
+  }
+</style>

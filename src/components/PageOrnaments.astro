@@ -1,0 +1,406 @@
+---
+// Ornamen monokrom Persona 5 ber-kontras tinggi (padat, besar, jelas, acak-acak tapi rapi)
+interface Props {
+  variant: 'about' | 'experience' | 'projects' | 'skills' | 'contact';
+}
+const { variant } = Astro.props;
+---
+
+<div class:list={['page-ornaments', `orn-${variant}`]} aria-hidden="true">
+  <svg class="orn-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <!-- Bintang 5 sudut tajam -->
+      <polygon id="p5-star5" stroke="#050505" stroke-width="3.5" points="50,2 61,35 96,35 68,56 79,91 50,70 21,91 32,56 4,35 39,35" />
+      <!-- Bintang 4 sudut tajam -->
+      <polygon id="p5-star4" stroke="#050505" stroke-width="3.5" points="50,2 62,38 98,50 62,62 50,98 38,62 2,50 38,38" />
+      <!-- Topeng Phantom Thief kontras tinggi -->
+      <g id="p5-mask">
+        <path stroke="#050505" stroke-width="4" d="M8,36 Q32,12 60,28 Q88,12 112,36 Q116,58 94,68 Q72,76 60,58 Q48,76 26,68 Q4,58 8,36 Z" />
+        <polygon fill="#050505" points="24,40 44,32 52,44 36,52" />
+        <polygon fill="#050505" points="96,40 76,32 68,44 84,52" />
+      </g>
+      <!-- Peluru (Bullet) -->
+      <g id="p5-bullet">
+        <path stroke="#050505" stroke-width="3" d="M10,44 L10,20 Q10,4 20,2 Q30,4 30,20 L30,44 Z" />
+        <rect x="8" y="47" width="24" height="22" stroke="#050505" stroke-width="3" />
+        <rect x="6" y="72" width="28" height="6" stroke="#050505" stroke-width="2.5" />
+      </g>
+      <!-- Belati (Phantom Dagger) -->
+      <g id="p5-dagger">
+        <polygon stroke="#050505" stroke-width="3.5" points="50,2 62,64 50,74 38,64" />
+        <rect x="28" y="72" width="44" height="8" stroke="#050505" stroke-width="3" />
+        <rect x="44" y="80" width="12" height="20" stroke="#050505" stroke-width="3" />
+      </g>
+      <!-- Silinder Revolver -->
+      <g id="p5-cylinder">
+        <circle cx="50" cy="50" r="44" fill="currentColor" stroke="#050505" stroke-width="4" />
+        <circle cx="50" cy="50" r="9" fill="#050505" />
+        <circle cx="50" cy="22" r="9" fill="#050505" />
+        <circle cx="74" cy="36" r="9" fill="#050505" />
+        <circle cx="74" cy="64" r="9" fill="#050505" />
+        <circle cx="50" cy="78" r="9" fill="#050505" />
+        <circle cx="26" cy="64" r="9" fill="#050505" />
+        <circle cx="26" cy="36" r="9" fill="#050505" />
+      </g>
+      <!-- Kartu Remi / Calling Card mini -->
+      <g id="p5-card">
+        <rect x="8" y="6" width="64" height="88" stroke="#050505" stroke-width="4" />
+        <polygon fill="#050505" points="40,26 56,50 40,74 24,50" />
+      </g>
+      <!-- Potongan Shard / Slash tajam -->
+      <polygon id="p5-shard" stroke="#050505" stroke-width="3" points="10,85 88,6 100,24 28,96" />
+    </defs>
+  </svg>
+
+  {
+    variant === 'about' && (
+      <>
+        <div class="orn-tape orn-tape-top">PHANTOM THIEF // LEADER // ARCANA 0</div>
+
+        <!-- Cluster Kanan Atas: Topeng raksasa + bintang bertumpuk -->
+        <svg class="orn-mono orn-float" style="top:8%; right:3%; width:210px; color:#f4f4f4; opacity:0.88; transform:rotate(14deg);" viewBox="0 0 120 84">
+          <use href="#p5-mask" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:20%; right:14%; width:95px; color:#1c1c1c; opacity:0.92; transform:rotate(-18deg);" viewBox="0 0 100 100">
+          <use href="#p5-star4" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:5%; right:20%; width:64px; color:#d4d4d4; opacity:0.85; transform:rotate(28deg);" viewBox="0 0 100 100">
+          <use href="#p5-star5" fill="currentColor" />
+        </svg>
+
+        <!-- Cluster Kiri Bawah: Belati besar, kartu remi, & bintang acak -->
+        <svg class="orn-mono orn-float" style="bottom:6%; left:1%; width:155px; color:#141414; opacity:0.9; transform:rotate(-28deg);" viewBox="0 0 100 105">
+          <use href="#p5-dagger" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:18%; left:9%; width:105px; color:#e5e5e5; opacity:0.86; transform:rotate(16deg);" viewBox="0 0 80 100">
+          <use href="#p5-card" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:4%; left:14%; width:115px; color:#4a4a4a; opacity:0.88; transform:rotate(-12deg);" viewBox="0 0 100 100">
+          <use href="#p5-star5" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:14%; left:2%; width:76px; color:#f4f4f4; opacity:0.82; transform:rotate(22deg);" viewBox="0 0 100 100">
+          <use href="#p5-star4" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:10%; right:4%; width:130px; color:#262626; opacity:0.85; transform:rotate(-14deg);" viewBox="0 0 110 100">
+          <use href="#p5-shard" fill="currentColor" />
+        </svg>
+      </>
+    )
+  }
+
+  {
+    variant === 'experience' && (
+      <>
+        <div class="orn-bg-exp"></div>
+        <p class="orn-watermark wm-exp">CONFIDANT // BONDS</p>
+        <svg class="orn-svg orn-exp-tracks" viewBox="0 0 1440 900" preserveAspectRatio="none">
+          <line x1="-100" y1="780" x2="1540" y2="120" stroke="#e60012" stroke-width="8" opacity="0.32" />
+          <line x1="-100" y1="815" x2="1540" y2="155" stroke="#f4f4f4" stroke-width="3" stroke-dasharray="18 14" opacity="0.3" />
+        </svg>
+
+        <!-- Cluster Kiri Bawah & Kanan Atas: Topeng, Kartu, Belati, & Bintang monokrom padat -->
+        <svg class="orn-mono orn-float" style="top:7%; right:5%; width:220px; color:#e5e5e5; opacity:0.84; transform:rotate(-11deg);" viewBox="0 0 120 84">
+          <use href="#p5-mask" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:20%; right:2%; width:110px; color:#333333; opacity:0.9; transform:rotate(24deg);" viewBox="0 0 100 100">
+          <use href="#p5-star5" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:9%; left:36%; width:125px; color:#737373; opacity:0.8; transform:rotate(-16deg);" viewBox="0 0 100 100">
+          <use href="#p5-star5" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:6%; left:44%; width:72px; color:#f4f4f4; opacity:0.85; transform:rotate(18deg);" viewBox="0 0 100 100">
+          <use href="#p5-star4" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono orn-float" style="bottom:6%; right:14%; width:130px; color:#d4d4d4; opacity:0.82; transform:rotate(14deg);" viewBox="0 0 80 100">
+          <use href="#p5-card" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:14%; right:22%; width:95px; color:#2b2b2b; opacity:0.9; transform:rotate(-26deg);" viewBox="0 0 100 100">
+          <use href="#p5-star4" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono orn-float" style="bottom:8%; left:2%; width:145px; color:#404040; opacity:0.88; transform:rotate(32deg);" viewBox="0 0 100 105">
+          <use href="#p5-dagger" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:4%; left:12%; width:90px; color:#e5e5e5; opacity:0.8; transform:rotate(-10deg);" viewBox="0 0 100 100">
+          <use href="#p5-star5" fill="currentColor" />
+        </svg>
+      </>
+    )
+  }
+
+  {
+    variant === 'projects' && (
+      <>
+        <div class="orn-bg-proj"></div>
+        <div class="orn-radar-grid"></div>
+        <p class="orn-watermark wm-proj">MEMENTOS // TARGETS</p>
+        <svg class="orn-svg orn-reticle-tr" viewBox="0 0 240 240">
+          <circle cx="120" cy="120" r="95" fill="none" stroke="#e60012" stroke-width="4" stroke-dasharray="20 10" />
+          <circle cx="120" cy="120" r="55" fill="none" stroke="#00f0ff" stroke-width="2.5" />
+        </svg>
+
+        <!-- Cluster Proyek: Silinder Revolver Raksasa + Peluru Berterbangan + Shard & Bintang -->
+        <svg class="orn-mono orn-spin-slow" style="bottom:4%; left:2%; width:230px; color:#d4d4d4; opacity:0.82;" viewBox="0 0 100 100">
+          <use href="#p5-cylinder" />
+        </svg>
+        <svg class="orn-mono orn-float" style="top:14%; left:42%; width:76px; color:#f4f4f4; opacity:0.86; transform:rotate(38deg);" viewBox="0 0 40 82">
+          <use href="#p5-bullet" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono orn-float" style="top:22%; left:47%; width:62px; color:#737373; opacity:0.88; transform:rotate(48deg);" viewBox="0 0 40 82">
+          <use href="#p5-bullet" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:11%; left:49%; width:48px; color:#2b2b2b; opacity:0.9; transform:rotate(28deg);" viewBox="0 0 40 82">
+          <use href="#p5-bullet" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:14%; right:3%; width:130px; color:#e5e5e5; opacity:0.84; transform:rotate(-15deg);" viewBox="0 0 100 100">
+          <use href="#p5-star4" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:6%; right:11%; width:84px; color:#3a3a3a; opacity:0.9; transform:rotate(22deg);" viewBox="0 0 100 100">
+          <use href="#p5-star5" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:8%; left:18%; width:115px; color:#525252; opacity:0.85; transform:rotate(-12deg);" viewBox="0 0 110 100">
+          <use href="#p5-shard" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:22%; left:16%; width:74px; color:#f4f4f4; opacity:0.82; transform:rotate(18deg);" viewBox="0 0 100 100">
+          <use href="#p5-star5" fill="currentColor" />
+        </svg>
+      </>
+    )
+  }
+
+  {
+    variant === 'skills' && (
+      <>
+        <div class="orn-bg-skills"></div>
+        <p class="orn-watermark wm-skills">SOCIAL STATS</p>
+        <svg class="orn-svg orn-pent-1" viewBox="0 0 200 200">
+          <polygon fill="none" stroke="#ffe600" stroke-width="3" points="100,10 190,75 156,180 44,180 10,75" opacity="0.24" />
+        </svg>
+        <div class="orn-halftone-corner"></div>
+
+        <!-- Cluster Skill: Bintang Raksasa Bertumpuk, Belati, Topeng, & Shard -->
+        <svg class="orn-mono orn-float" style="top:8%; right:4%; width:170px; color:#e5e5e5; opacity:0.85; transform:rotate(18deg);" viewBox="0 0 100 100">
+          <use href="#p5-star5" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:22%; right:13%; width:95px; color:#333333; opacity:0.92; transform:rotate(-20deg);" viewBox="0 0 100 100">
+          <use href="#p5-star4" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono orn-float" style="bottom:8%; left:2%; width:150px; color:#a3a3a3; opacity:0.84; transform:rotate(34deg);" viewBox="0 0 100 105">
+          <use href="#p5-dagger" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:16%; left:11%; width:105px; color:#242424; opacity:0.9; transform:rotate(-14deg);" viewBox="0 0 100 100">
+          <use href="#p5-star5" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:10%; left:42%; width:115px; color:#e5e5e5; opacity:0.8; transform:rotate(-10deg);" viewBox="0 0 100 100">
+          <use href="#p5-star4" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono orn-float" style="top:46%; right:2%; width:160px; color:#525252; opacity:0.85; transform:rotate(-18deg);" viewBox="0 0 120 84">
+          <use href="#p5-mask" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:10%; left:4%; width:110px; color:#d4d4d4; opacity:0.8; transform:rotate(12deg);" viewBox="0 0 80 100">
+          <use href="#p5-card" fill="currentColor" />
+        </svg>
+      </>
+    )
+  }
+
+  {
+    variant === 'contact' && (
+      <>
+        <div class="orn-bg-contact"></div>
+        <div class="orn-spotlight"></div>
+        <p class="orn-watermark wm-contact">TAKE YOUR HEART</p>
+
+        <!-- Cluster Kontak: Topeng Besar, Peluru, Kartu Remi, Belati, & Bintang di sekeliling Calling Card -->
+        <svg class="orn-mono orn-float" style="top:8%; left:4%; width:205px; color:#f4f4f4; opacity:0.86; transform:rotate(-16deg);" viewBox="0 0 120 84">
+          <use href="#p5-mask" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:22%; left:13%; width:88px; color:#2b2b2b; opacity:0.92; transform:rotate(24deg);" viewBox="0 0 100 100">
+          <use href="#p5-star4" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono orn-float" style="bottom:8%; left:3%; width:76px; color:#d4d4d4; opacity:0.86; transform:rotate(28deg);" viewBox="0 0 40 82">
+          <use href="#p5-bullet" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:16%; left:10%; width:115px; color:#4a4a4a; opacity:0.9; transform:rotate(-12deg);" viewBox="0 0 100 100">
+          <use href="#p5-star5" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono orn-float" style="top:10%; right:3%; width:145px; color:#e5e5e5; opacity:0.85; transform:rotate(-24deg);" viewBox="0 0 100 105">
+          <use href="#p5-dagger" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="top:24%; right:11%; width:105px; color:#333333; opacity:0.9; transform:rotate(14deg);" viewBox="0 0 80 100">
+          <use href="#p5-card" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:10%; right:4%; width:135px; color:#f4f4f4; opacity:0.82; transform:rotate(26deg);" viewBox="0 0 100 100">
+          <use href="#p5-star5" fill="currentColor" />
+        </svg>
+        <svg class="orn-mono" style="bottom:6%; right:16%; width:110px; color:#5c5c5c; opacity:0.88; transform:rotate(-18deg);" viewBox="0 0 110 100">
+          <use href="#p5-shard" fill="currentColor" />
+        </svg>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .page-ornaments {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .orn-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .orn-svg,
+  .orn-mono {
+    position: absolute;
+    pointer-events: none;
+    filter: drop-shadow(6px 6px 0 #050505);
+  }
+  .orn-float {
+    animation: orn-bob 7s ease-in-out infinite alternate;
+  }
+  .orn-spin-slow {
+    animation: orn-spin 48s linear infinite;
+  }
+  @keyframes orn-bob {
+    from { translate: 0 0; }
+    to { translate: 0 -14px; }
+  }
+  .orn-watermark {
+    position: absolute;
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: clamp(4.5rem, 13vw, 11rem);
+    line-height: 0.88;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    user-select: none;
+    color: rgb(244 244 244 / 0.055);
+  }
+
+  /* === ABOUT === */
+  .orn-tape {
+    position: absolute;
+    top: 11%;
+    right: -6%;
+    padding: 0.25rem 4rem;
+    background: var(--black);
+    color: var(--yellow);
+    border-top: 2px solid var(--yellow);
+    border-bottom: 2px solid var(--yellow);
+    font-family: var(--f-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    transform: rotate(14deg);
+    opacity: 0.9;
+  }
+
+  /* === EXPERIENCE === */
+  .orn-bg-exp {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 80% 25%, rgb(230 0 18 / 0.22) 0%, transparent 52%),
+      radial-gradient(circle at 18% 82%, rgb(0 240 255 / 0.12) 0%, transparent 45%),
+      linear-gradient(155deg, #070707 0%, #1a0206 100%);
+  }
+  .wm-exp {
+    bottom: 6%;
+    left: -2%;
+    transform: rotate(-8deg);
+  }
+  .orn-exp-tracks {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* === PROJECTS === */
+  .orn-bg-proj {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 22% 28%, rgb(230 0 18 / 0.2) 0%, transparent 48%),
+      linear-gradient(135deg, #050505 0%, #140305 100%);
+  }
+  .orn-radar-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgb(244 244 244 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(244 244 244 / 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .wm-proj {
+    top: 8%;
+    right: -3%;
+    transform: rotate(7deg);
+  }
+  .orn-reticle-tr {
+    top: -40px;
+    right: -40px;
+    width: clamp(220px, 28vw, 340px);
+    opacity: 0.5;
+    animation: orn-spin 42s linear infinite;
+  }
+
+  /* === SKILLS === */
+  .orn-bg-skills {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 50%, rgb(255 230 0 / 0.1) 0%, transparent 45%),
+      radial-gradient(circle at 82% 22%, rgb(230 0 18 / 0.2) 0%, transparent 48%),
+      #060606;
+  }
+  .wm-skills {
+    bottom: 4%;
+    right: -2%;
+    transform: rotate(-6deg);
+  }
+  .orn-pent-1 {
+    top: -6%;
+    left: -5%;
+    width: clamp(240px, 32vw, 380px);
+    animation: orn-spin 65s linear infinite;
+  }
+  .orn-halftone-corner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 42vw;
+    height: 42vh;
+    background-image: radial-gradient(circle, rgb(230 0 18 / 0.35) 1.5px, transparent 1.8px);
+    background-size: 10px 10px;
+    mask-image: radial-gradient(circle at 100% 0%, #000 10%, transparent 72%);
+  }
+
+  /* === CONTACT === */
+  .orn-bg-contact {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 48%, #260004 0%, #050505 72%);
+  }
+  .orn-spotlight {
+    position: absolute;
+    inset: -35vmax;
+    opacity: 0.1;
+    background: repeating-conic-gradient(
+      from 0deg,
+      var(--red) 0deg 6deg,
+      transparent 6deg 22deg
+    );
+    animation: orn-spin 75s linear infinite;
+  }
+  .wm-contact {
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%) rotate(-5deg);
+    color: rgb(230 0 18 / 0.12);
+  }
+
+  @keyframes orn-spin {
+    to { transform: rotate(360deg); }
+  }
+</style>

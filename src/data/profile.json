@@ -1,0 +1,19 @@
+{
+  "name": "Abhidal",
+  "role": "MAHASISWA TEKNIK INFORMATIKA / FULLSTACK DEV",
+  "tagline": "Saya membangun aplikasi web dan sedang belajar membuat antarmuka yang enak dipakai.",
+  "campus": "POLITEKNIK NEGERI BANDUNG",
+  "semester": 5,
+  "photo": "",
+  "bio": [
+    "Saya mahasiswa Teknik Informatika yang paling senang ketika ide di kepala berubah jadi aplikasi yang bisa dipakai orang lain.",
+    "Di luar kuliah saya mengerjakan proyek kecil, ikut lomba, dan membantu teman yang baru belajar pemrograman."
+  ],
+  "interests": ["Pengembangan web", "Desain antarmuka", "Game", "Otomasi"],
+  "learning": "Astro dan GSAP. Situs ini adalah hasil latihannya.",
+  "email": "emailkamu@example.com",
+  "github": "https://github.com/username",
+  "linkedin": "https://www.linkedin.com/in/username",
+  "cv": "/cv.pdf",
+  "customBgm": "/audio/bgm.mp3"
+}

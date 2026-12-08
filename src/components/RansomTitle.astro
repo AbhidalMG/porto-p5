@@ -1,0 +1,93 @@
+---
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'p';
+  size?: 'lg' | 'xl';
+  [key: string]: unknown;
+}
+const { text, as: Tag = 'h1', size = 'lg', ...rest } = Astro.props;
+
+const looks = ['a', 'b', 'c', 'd', 'e'];
+let prev = -1;
+const letters = [...text].map((ch, i) => {
+  let n = (ch.charCodeAt(0) + i * 3) % looks.length;
+  if (n === prev) n = (n + 1) % looks.length;
+  prev = n;
+  return { ch, look: looks[n], rot: ((i * 37 + ch.charCodeAt(0)) % 13) - 6 };
+});
+---
+
+<Tag class={`ransom ransom-${size}`} aria-label={text} {...rest}>
+  {
+    letters.map((l) =>
+      l.ch === ' ' ? (
+        <span class="gap" aria-hidden="true" />
+      ) : (
+        <span class={`l l-${l.look}`} style={`--r:${l.rot}deg`} aria-hidden="true">
+          {l.ch}
+        </span>
+      )
+    )
+  }
+</Tag>
+
+<style>
+  .ransom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.06em;
+    margin: 0;
+    font-weight: 400;
+    line-height: 1;
+  }
+  .ransom-lg {
+    font-size: clamp(2.75rem, 8vw, 5.5rem);
+  }
+  .ransom-xl {
+    font-size: clamp(2.85rem, 8.8vw, 6.5rem);
+  }
+  .l {
+    display: inline-block;
+    padding: 0.04em 0.1em;
+    transform: rotate(var(--r));
+    box-shadow: 0.05em 0.05em 0 var(--black);
+  }
+  .gap {
+    width: 0.3em;
+  }
+  .l-a {
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--f-display);
+  }
+  .l-b {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 0.9em;
+    box-shadow: 0.05em 0.05em 0 var(--red);
+  }
+  .l-c {
+    background: var(--red);
+    color: var(--white);
+    font-family: var(--f-heavy);
+    font-size: 0.85em;
+  }
+  .l-d {
+    background: var(--white);
+    color: var(--red);
+    font-family: var(--f-serif);
+    font-weight: 700;
+    font-size: 1.05em;
+  }
+  .l-e {
+    background: var(--black);
+    color: var(--red);
+    font-family: var(--f-display);
+    font-size: 0.95em;
+    box-shadow: 0.05em 0.05em 0 var(--white);
+  }
+</style>

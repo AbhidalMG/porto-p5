@@ -1,0 +1,109 @@
+---
+import Mask from './Mask.astro';
+import CalendarHud from './CalendarHud.astro';
+
+const links = [
+  { href: '/about', label: 'Profil' },
+  { href: '/projects', label: 'Proyek' },
+  { href: '/skills', label: 'Skill' },
+  { href: '/contact', label: 'Kontak' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header class="topbar">
+  <a class="home-link" href="/">
+    <Mask class="home-mask" />
+    <span>Menu</span>
+  </a>
+  <nav aria-label="Navigasi halaman">
+    <ul>
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <CalendarHud variant="inner" />
+</header>
+
+<style>
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 3vw, 2.5rem);
+    padding: 0.7rem var(--gutter);
+    background: var(--black);
+  }
+  .topbar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    width: min(70%, 640px);
+    height: 10px;
+    background: var(--red);
+    clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%);
+  }
+  .home-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--f-display);
+    font-size: 1.25rem;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .home-link :global(.home-mask) {
+    width: 2.25rem;
+    color: var(--red);
+    transition: transform 0.15s ease;
+  }
+  .home-link:hover :global(.home-mask) {
+    transform: rotate(-12deg) scale(1.1);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  nav a {
+    display: block;
+    padding: 0.15em 0.6em;
+    font-family: var(--f-display);
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    text-decoration: none;
+    transform: skewX(-10deg);
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  nav a:hover {
+    background: var(--red);
+  }
+  nav a[aria-current='page'] {
+    background: var(--white);
+    color: var(--black);
+  }
+  @media (max-width: 560px) {
+    .home-link span {
+      display: none;
+    }
+    nav a {
+      font-size: 1rem;
+      padding: 0.15em 0.45em;
+    }
+  }
+</style>

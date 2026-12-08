@@ -1,0 +1,159 @@
+---
+interface Project {
+  title: string;
+  summary: string;
+  tech: string[];
+  year: number;
+  image: string;
+  demo: string;
+  repo: string;
+}
+interface Props {
+  project: Project;
+  index: number;
+  featured?: boolean;
+}
+const { project, index, featured = false } = Astro.props;
+const tilt = featured ? -1 : index % 2 ? 1.4 : -1.4;
+---
+
+<article class:list={['project', { featured }]} style={`--tilt:${tilt}deg`}>
+  <div class="card">
+    <div class="shot">
+      {
+        project.image ? (
+          <img src={project.image} alt={`Tampilan ${project.title}`} loading="lazy" />
+        ) : (
+          <span class="shot-empty halftone" aria-hidden="true">
+            {project.title.charAt(0)}
+          </span>
+        )
+      }
+    </div>
+    <div class="body">
+      <p class="year">{project.year}</p>
+      <h2>{project.title}</h2>
+      <p class="summary">{project.summary}</p>
+      <ul class="tags">
+        {project.tech.map((t) => <li>{t}</li>)}
+      </ul>
+      <div class="links">
+        {
+          project.demo && (
+            <a class="btn btn-sm" href={project.demo} target="_blank" rel="noopener">
+              Lihat demo
+            </a>
+          )
+        }
+        {
+          project.repo && (
+            <a class="btn btn-sm btn-dark" href={project.repo} target="_blank" rel="noopener">
+              Lihat kode
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .project {
+    position: relative;
+    rotate: var(--tilt);
+    transition: rotate 0.2s ease, translate 0.2s ease;
+  }
+  /* Bayangan merah dengan potongan yang sama */
+  .project::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--red);
+    translate: 10px 10px;
+    clip-path: polygon(0 0, 100% 2%, 98% 100%, 2% 97%);
+    transition: translate 0.2s ease;
+  }
+  .project:hover {
+    rotate: 0deg;
+    translate: 0 -4px;
+  }
+  .project:hover::before {
+    translate: 14px 14px;
+  }
+  .card {
+    position: relative;
+    height: 100%;
+    background: var(--white);
+    color: var(--black);
+    clip-path: polygon(0 0, 100% 2%, 98% 100%, 2% 97%);
+  }
+  .shot img,
+  .shot-empty {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .shot-empty {
+    background-color: var(--red);
+    color: var(--black);
+    font-family: var(--f-display);
+    font-size: 6rem;
+    line-height: 1;
+  }
+  .body {
+    padding: 1.25rem 1.5rem 1.75rem;
+  }
+  .year {
+    margin: 0 0 0.25rem;
+    font-weight: 800;
+    color: var(--blood);
+  }
+  h2 {
+    font-family: var(--f-display);
+    font-size: var(--s3);
+    text-transform: uppercase;
+  }
+  .summary {
+    max-width: 60ch;
+    margin: 0.6rem 0 1rem;
+  }
+  .tags li {
+    background: var(--black);
+    color: var(--white);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .btn-dark {
+    background: var(--black);
+  }
+  .btn-dark:hover {
+    background: var(--red);
+    color: var(--white);
+  }
+
+  /* Proyek utama: lebih besar, gambar di samping */
+  .featured {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 860px) {
+    .featured .card {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      align-items: center;
+    }
+    .featured .shot img,
+    .featured .shot-empty {
+      aspect-ratio: 4 / 3;
+      font-size: 10rem;
+    }
+    .featured h2 {
+      font-size: var(--s4);
+    }
+  }
+</style>

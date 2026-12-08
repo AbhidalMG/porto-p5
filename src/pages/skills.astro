@@ -1,0 +1,618 @@
+---
+import Base from '../layouts/Base.astro';
+import P5ElementIcon from '../components/P5ElementIcon.astro';
+import P5PunkOrnament from '../components/P5PunkOrnament.astro';
+import RansomText from '../components/RansomText.astro';
+import skills from '../data/skills.json';
+
+const ranks = ['Novice', 'Practiced', 'Proficient', 'Master', 'Transcendent'];
+const statElements: Array<'bless' | 'electric' | 'fire' | 'almighty' | 'curse'> = [
+  'bless',
+  'electric',
+  'fire',
+  'almighty',
+  'curse',
+];
+
+const R = 102;
+const n = skills.length;
+const pt = (i: number, r: number) => {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+  return [r * Math.cos(a), r * Math.sin(a)];
+};
+const poly = (f: (i: number) => number) =>
+  skills.map((_, i) => pt(i, f(i)).map((v) => v.toFixed(1)).join(',')).join(' ');
+
+const depthLayers = [
+  { points: poly(() => R * 1.14), rot: -9, opacity: 0.25 },
+  { points: poly(() => R * 1.07), rot: -4.5, opacity: 0.4 },
+  { points: poly(() => R * 1.03), rot: 4.5, opacity: 0.4 },
+  { points: poly(() => R * 1.11), rot: 9, opacity: 0.25 },
+];
+
+const rings = [1, 0.8, 0.6, 0.4, 0.2].map((f) => poly(() => R * f));
+const data = poly((i) => (R * skills[i].level) / 5);
+
+const vertices = skills.map((s, i) => {
+  const [vx, vy] = pt(i, R);
+  const [lx, ly] = pt(i, R + 24);
+  const anchor = lx > 8 ? 'start' : lx < -8 ? 'end' : 'middle';
+  return {
+    index: i,
+    name: s.name.toUpperCase(),
+    vx: Number(vx.toFixed(1)),
+    vy: Number(vy.toFixed(1)),
+    lx: Number(lx.toFixed(1)),
+    ly: Number((ly < -90 ? ly - 2 : ly + 6).toFixed(1)),
+    anchor,
+  };
+});
+
+const enrichedSkills = skills.map((s, i) => ({
+  ...s,
+  element: statElements[i % statElements.length],
+}));
+
+const initial = enrichedSkills[0];
+---
+
+<Base title="Skill // Social Stats & Skill Cards">
+  <P5PunkOrnament variant="skills" />
+  <section class="page skills-page" id="skills-stage">
+    <header class="skills-head">
+      <div class="skills-title-row">
+        <div id="skills-ransom-wrap">
+          <RansomText text="SKILL" as="h1" size="lg" />
+        </div>
+        <span class="skills-sub" id="skills-sub-label">SOCIAL STATS &amp; SKILL CARDS</span>
+      </div>
+    </header>
+
+    <div class="skills-split">
+      <!-- SISI KIRI: Pentagon Interaktif 5 Atribut -->
+      <div class="pentagon-panel">
+        <div class="pentagon-tabs" role="tablist" aria-label="Pilih Social Stat">
+          {
+            enrichedSkills.map((s, i) => (
+              <button
+                type="button"
+                class:list={['pent-tab', { 'is-active': i === 0 }]}
+                role="tab"
+                aria-selected={i === 0 ? 'true' : 'false'}
+                data-stat-index={i}
+              >
+                {s.name.toUpperCase()}
+              </button>
+            ))
+          }
+        </div>
+
+        <figure class="radar">
+          <svg viewBox="-190 -155 380 310" role="img" aria-label="Grafik Pentagon Social Stats Interaktif">
+            {
+              depthLayers.map((d) => (
+                <polygon
+                  class="depth-web"
+                  points={d.points}
+                  transform={`rotate(${d.rot})`}
+                  style={`opacity:${d.opacity}`}
+                />
+              ))
+            }
+            <polygon class="ring-bg" points={rings[0]}></polygon>
+            {rings.slice(1).map((p) => <polygon class="ring" points={p} />)}
+            {vertices.map((v) => <line class="axis-line" x1="0" y1="0" x2={v.vx} y2={v.vy} />)}
+            <polygon class="data" points={data}></polygon>
+
+            {
+              vertices.map((v, i) => (
+                <g
+                  class:list={['pent-vertex', { 'is-active': i === 0 }]}
+                  data-stat-index={i}
+                  tabindex="0"
+                  role="button"
+                  aria-label={`Pilih stat ${v.name}`}
+                >
+                  <polygon
+                    class="vertex-burst"
+                    transform={`translate(${v.vx} ${v.vy})`}
+                    points="0,-22 5,-7 21,-7 8,3 13,18 0,9 -13,18 -8,3 -21,-7 -5,-7"
+                  />
+                  <circle class="vertex-hit" cx={v.vx} cy={v.vy} r="22" />
+                  <circle class="vertex-dot" cx={v.vx} cy={v.vy} r="7" />
+                  <text class="vertex-label" x={v.lx} y={v.ly} text-anchor={v.anchor}>
+                    {v.name}
+                  </text>
+                </g>
+              ))
+            }
+          </svg>
+        </figure>
+      </div>
+
+      <!-- SISI KANAN: Skill Card Persona 5 + Ikon Elemen -->
+      <div class="stat-cards-stage" id="stat-card-stage" aria-live="polite">
+        <div class="card-shadow-back" aria-hidden="true"></div>
+        <div class="card-shadow-mid" aria-hidden="true"></div>
+
+        <article
+          class="stat-card"
+          id="active-stat-card"
+          data-skills={JSON.stringify(enrichedSkills)}
+          data-ranks={JSON.stringify(ranks)}
+        >
+          <div class="stat-card-top">
+            <P5ElementIcon type={initial.element} class="sc-elem" />
+            <span class="stat-rank-pill" id="sc-rank-pill">LV.{initial.level}</span>
+            <span class="stat-rank-title" id="sc-rank-title">{ranks[initial.level - 1].toUpperCase()}</span>
+          </div>
+
+          <h2 class="stat-card-name" id="sc-name">{initial.name.toUpperCase()}</h2>
+          <p class="stat-card-meaning" id="sc-meaning">{initial.meaning}</p>
+
+          <div class="jagged-bar" id="sc-bar" role="img" aria-label={`Level ${initial.level} dari 5`}>
+            {
+              [1, 2, 3, 4, 5].map((k) => (
+                <span class:list={['j-seg', { on: k <= initial.level }]} />
+              ))
+            }
+          </div>
+
+          <!-- Daftar Tech Stack ala Skill Card Persona 5 -->
+          <div class="skill-cards-list">
+            <span class="tools-label" id="sc-equipped-lbl">EQUIPPED SKILL CARDS</span>
+            <ul class="sc-list" id="sc-items">
+              {
+                initial.items.map((item, idx) => {
+                  const mastery = idx === 0 && initial.level >= 3 ? 'MAX' : `LV.${Math.min(5, initial.level + (idx % 2))}`;
+                  return (
+                    <li class="sc-row">
+                      <P5ElementIcon type={initial.element} />
+                      <span class="sc-skill-name">{item.toUpperCase()}</span>
+                      <span class:list={['sc-mastery', { 'is-max': mastery === 'MAX' }]}>{mastery}</span>
+                    </li>
+                  );
+                })
+              }
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { gsap, prefersReducedMotion } from '../scripts/motion';
+  import { getLang, t } from '../scripts/i18n';
+  import { renderRansomHtml } from '../scripts/ransom';
+
+  const ELEM_SVGS: Record<string, string> = {
+    almighty: `<svg viewBox="0 0 32 32"><polygon fill="#050505" stroke="#f4f4f4" stroke-width="2" points="16,2 30,16 16,30 2,16" /><polygon fill="#ffe600" points="16,6 20,13 27,16 20,19 16,26 12,19 5,16 12,13" /></svg>`,
+    electric: `<svg viewBox="0 0 32 32"><polygon fill="#050505" stroke="#ffe600" stroke-width="2" points="4,4 28,2 30,28 2,30" /><polygon fill="#ffe600" points="19,4 9,17 16,17 12,28 24,14 17,14" /></svg>`,
+    curse: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#050505" stroke="#b64bff" stroke-width="2" /><path fill="#b64bff" d="M16 6 C11 11 9 17 13 24 C10 19 13 15 16 13 C19 15 22 19 19 24 C23 17 21 11 16 6 Z" /><circle cx="16" cy="20" r="3" fill="#f4f4f4" /></svg>`,
+    bless: `<svg viewBox="0 0 32 32"><polygon fill="#050505" stroke="#00f0ff" stroke-width="2" points="16,2 28,10 24,28 8,28 4,10" /><polygon fill="#00f0ff" points="16,5 19,13 27,16 19,19 16,27 13,19 5,16 13,13" /></svg>`,
+    fire: `<svg viewBox="0 0 32 32"><polygon fill="#050505" stroke="#e60012" stroke-width="2" points="3,6 29,3 27,29 5,27" /><path fill="#e60012" d="M16 5 C21 11 24 16 21 23 C19 26 13 26 11 23 C8 18 11 12 16 5 Z" /><path fill="#ffe600" d="M16 13 C18 16 19 19 17 23 C15 24 14 23 13 21 C12 18 14 15 16 13 Z" /></svg>`,
+  };
+
+  function initSkills() {
+    const stage = document.getElementById('skills-stage');
+    const card = document.getElementById('active-stat-card');
+    if (!stage || !card) return;
+
+    const skillsData = JSON.parse(card.getAttribute('data-skills') || '[]');
+    const ranksData = JSON.parse(card.getAttribute('data-ranks') || '[]');
+    const vertices = stage.querySelectorAll('.pent-vertex');
+    const tabs = stage.querySelectorAll('.pent-tab');
+
+    const rankPill = document.getElementById('sc-rank-pill');
+    const rankTitle = document.getElementById('sc-rank-title');
+    const nameEl = document.getElementById('sc-name');
+    const meaningEl = document.getElementById('sc-meaning');
+    const barEl = document.getElementById('sc-bar');
+    const itemsEl = document.getElementById('sc-items');
+    const topElem = card.querySelector('.sc-elem');
+
+    const reduced = prefersReducedMotion();
+
+    if (!reduced) {
+      gsap.from('.radar .data', {
+        scale: 0,
+        transformOrigin: '50% 50%',
+        duration: 0.45,
+        ease: 'back.out(1.7)',
+      });
+      gsap.from(card, {
+        x: 80,
+        opacity: 0,
+        duration: 0.38,
+        ease: 'expo.out',
+      });
+    }
+
+    let currentIdx = 0;
+
+    function applySkillsLang() {
+      const dict = t(getLang()).skills;
+      const ransomEl = stage.querySelector('#skills-ransom-wrap .rt-wrap');
+      const subEl = document.getElementById('skills-sub-label');
+      const eqEl = document.getElementById('sc-equipped-lbl');
+      if (ransomEl) {
+        ransomEl.setAttribute('aria-label', dict.pageTitle);
+        ransomEl.innerHTML = renderRansomHtml(dict.pageTitle);
+      }
+      if (subEl) subEl.textContent = dict.subLabel;
+      if (eqEl) eqEl.textContent = dict.equippedLabel;
+      if (meaningEl && dict.meanings[currentIdx]) {
+        meaningEl.textContent = dict.meanings[currentIdx];
+      }
+    }
+
+    applySkillsLang();
+    window.addEventListener('p5-lang-change', applySkillsLang);
+
+    function activateStat(idx: number) {
+      if (idx === currentIdx || !skillsData[idx]) return;
+      currentIdx = idx;
+      const s = skillsData[idx];
+      const rankName = ranksData[s.level - 1] || 'Novice';
+      const svgIcon = ELEM_SVGS[s.element] || ELEM_SVGS.almighty;
+      const dict = t(getLang()).skills;
+
+      vertices.forEach((v) => {
+        v.classList.toggle('is-active', Number(v.getAttribute('data-stat-index')) === idx);
+      });
+      tabs.forEach((tEl) => {
+        const active = Number(tEl.getAttribute('data-stat-index')) === idx;
+        tEl.classList.toggle('is-active', active);
+        tEl.setAttribute('aria-selected', String(active));
+      });
+
+      if (topElem) topElem.innerHTML = svgIcon;
+      if (rankPill) rankPill.textContent = `LV.${s.level}`;
+      if (rankTitle) rankTitle.textContent = rankName.toUpperCase();
+      if (nameEl) nameEl.textContent = s.name.toUpperCase();
+      if (meaningEl) meaningEl.textContent = dict.meanings[idx] || s.meaning;
+
+      if (barEl) {
+        barEl.setAttribute('aria-label', `Level ${s.level} dari 5`);
+        barEl.innerHTML = [1, 2, 3, 4, 5]
+          .map((k) => `<span class="j-seg ${k <= s.level ? 'on' : ''}"></span>`)
+          .join('');
+      }
+
+      if (itemsEl) {
+        itemsEl.innerHTML = s.items
+          .map((item: string, i: number) => {
+            const mastery = i === 0 && s.level >= 3 ? 'MAX' : `LV.${Math.min(5, s.level + (i % 2))}`;
+            return `<li class="sc-row"><span class="p5-elem-icon" aria-hidden="true">${svgIcon}</span><span class="sc-skill-name">${item.toUpperCase()}</span><span class="sc-mastery ${mastery === 'MAX' ? 'is-max' : ''}">${mastery}</span></li>`;
+          })
+          .join('');
+      }
+
+      if (!reduced) {
+        gsap.fromTo(
+          card,
+          { x: 65, rotation: 2.5, opacity: 0.4 },
+          { x: 0, rotation: 0, opacity: 1, duration: 0.28, ease: 'expo.out' }
+        );
+        if (barEl) {
+          gsap.from(barEl.querySelectorAll('.j-seg.on'), {
+            scaleX: 0,
+            transformOrigin: 'left center',
+            duration: 0.16,
+            stagger: 0.04,
+            ease: 'expo.out',
+          });
+        }
+      }
+    }
+
+    vertices.forEach((v) => {
+      const idx = Number(v.getAttribute('data-stat-index'));
+      v.addEventListener('pointerenter', () => activateStat(idx));
+      v.addEventListener('click', () => activateStat(idx));
+      v.addEventListener('keydown', (e: Event) => {
+        const ke = e as KeyboardEvent;
+        if (ke.key === 'Enter' || ke.key === ' ') {
+          ke.preventDefault();
+          activateStat(idx);
+        }
+      });
+    });
+
+    tabs.forEach((t) => {
+      const idx = Number(t.getAttribute('data-stat-index'));
+      t.addEventListener('click', () => activateStat(idx));
+    });
+  }
+
+  document.addEventListener('astro:page-load', initSkills);
+</script>
+
+<style>
+  .skills-head {
+    margin-bottom: clamp(1.25rem, 3vh, 2rem);
+  }
+  .skills-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.5rem;
+  }
+  .skills-sub {
+    padding: 0.2rem 0.8rem;
+    background: var(--cyan);
+    color: var(--black);
+    font-family: var(--f-display);
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    transform: skewX(-12deg);
+    box-shadow: 4px 4px 0 var(--red);
+  }
+
+  .skills-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .pentagon-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .pentagon-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .pent-tab {
+    padding: 0.25rem 0.7rem;
+    border: 2px solid var(--white);
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    transform: skewX(-12deg);
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .pent-tab:hover,
+  .pent-tab.is-active {
+    background: var(--yellow);
+    color: var(--black);
+    border-color: var(--black);
+    box-shadow: 3px 3px 0 var(--red);
+  }
+
+  .radar {
+    margin: 0;
+  }
+  .radar svg {
+    width: 100%;
+    overflow: visible;
+  }
+  .depth-web {
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+  }
+  .ring-bg {
+    fill: rgb(15 15 15 / 0.92);
+    stroke: var(--white);
+    stroke-width: 3;
+  }
+  .ring {
+    fill: none;
+    stroke: rgb(244 244 244 / 0.25);
+    stroke-width: 1.5;
+  }
+  .axis-line {
+    stroke: rgb(244 244 244 / 0.2);
+    stroke-width: 1.2;
+  }
+  .data {
+    fill: rgb(230 0 18 / 0.76);
+    stroke: var(--yellow);
+    stroke-width: 3.5;
+    filter: drop-shadow(0 0 12px rgb(230 0 18 / 0.6));
+  }
+
+  .pent-vertex {
+    cursor: pointer;
+    outline: none;
+  }
+  .vertex-hit {
+    fill: transparent;
+  }
+  .vertex-burst {
+    fill: var(--yellow);
+    stroke: var(--black);
+    stroke-width: 2.5;
+    opacity: 0;
+    transform-origin: center;
+    transition: opacity 0.14s ease;
+  }
+  .vertex-dot {
+    fill: var(--white);
+    stroke: var(--black);
+    stroke-width: 3;
+    transition: fill 0.12s ease;
+  }
+  .vertex-label {
+    fill: var(--white);
+    font-family: var(--f-display);
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    transition: fill 0.12s ease;
+  }
+
+  .pent-vertex:hover .vertex-burst,
+  .pent-vertex.is-active .vertex-burst {
+    opacity: 1;
+    animation: burst-spin 6s linear infinite;
+  }
+  .pent-vertex:hover .vertex-dot,
+  .pent-vertex.is-active .vertex-dot {
+    fill: var(--cyan);
+  }
+  .pent-vertex:hover .vertex-label,
+  .pent-vertex.is-active .vertex-label {
+    fill: var(--yellow);
+  }
+
+  @keyframes burst-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .stat-cards-stage {
+    position: relative;
+    padding: 0.75rem;
+  }
+  .card-shadow-back,
+  .card-shadow-mid {
+    position: absolute;
+    inset: 0.75rem;
+    pointer-events: none;
+    clip-path: polygon(2% 0, 100% 2%, 98% 100%, 0 98%);
+  }
+  .card-shadow-back {
+    background: var(--red);
+    transform: translate(18px, 18px) rotate(2.5deg);
+  }
+  .card-shadow-mid {
+    background: var(--cyan);
+    transform: translate(9px, 9px) rotate(1deg);
+  }
+
+  .stat-card {
+    position: relative;
+    padding: clamp(1.4rem, 3.2vw, 2.1rem);
+    background: var(--black);
+    color: var(--white);
+    border: 4px solid var(--white);
+    clip-path: polygon(2% 0, 100% 2%, 98% 100%, 0 98%);
+  }
+
+  .stat-card-top {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.65rem;
+  }
+  .stat-rank-pill {
+    padding: 0.15rem 0.65rem;
+    background: var(--red);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 1rem;
+    transform: skewX(-12deg);
+  }
+  .stat-rank-title {
+    padding: 0.15rem 0.7rem;
+    background: var(--yellow);
+    color: var(--black);
+    font-family: var(--f-display);
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    transform: skewX(-12deg);
+  }
+
+  .stat-card-name {
+    font-family: var(--f-display);
+    font-size: clamp(2.2rem, 4.2vw, 3.3rem);
+    line-height: 0.95;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.35rem;
+    text-shadow: 4px 4px 0 var(--red);
+  }
+  .stat-card-meaning {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .jagged-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+    padding: 0.38rem;
+    background: #141414;
+    border: 2px solid var(--white);
+    transform: skewX(-14deg);
+  }
+  .jagged-bar :global(.j-seg) {
+    height: 14px;
+    background: #2c2c2c;
+    clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+  }
+  .jagged-bar :global(.j-seg.on) {
+    background: linear-gradient(90deg, var(--red), var(--yellow));
+  }
+
+  .tools-label {
+    display: block;
+    margin-bottom: 0.55rem;
+    font-family: var(--f-display);
+    font-size: 0.88rem;
+    letter-spacing: 0.08em;
+    color: rgb(244 244 244 / 0.75);
+  }
+
+  /* Daftar Skill Card ala Persona 5 */
+  .sc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .sc-list :global(.sc-row) {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.45rem 0.75rem;
+    background: #121212;
+    border: 2px solid var(--white);
+    clip-path: polygon(1.5% 0, 100% 0, 98.5% 100%, 0 100%);
+    transition: transform 0.12s ease, background-color 0.12s ease;
+  }
+  .sc-list :global(.sc-row:hover) {
+    background: var(--red);
+    transform: translateX(6px);
+  }
+  .sc-list :global(.sc-skill-name) {
+    font-family: var(--f-heavy);
+    font-size: 0.92rem;
+    letter-spacing: 0.04em;
+    color: var(--white);
+  }
+  .sc-list :global(.sc-mastery) {
+    padding: 0.08rem 0.45rem;
+    background: var(--black);
+    color: var(--cyan);
+    border: 1.5px solid var(--cyan);
+    font-family: var(--f-display);
+    font-size: 0.82rem;
+    transform: skewX(-12deg);
+  }
+  .sc-list :global(.sc-mastery.is-max) {
+    background: var(--yellow);
+    color: var(--black);
+    border-color: var(--black);
+  }
+
+  @media (max-width: 920px) {
+    .skills-split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

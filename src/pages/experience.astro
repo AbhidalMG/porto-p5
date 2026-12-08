@@ -1,0 +1,1007 @@
+---
+import Base from '../layouts/Base.astro';
+import Burst from '../components/Burst.astro';
+import Mask from '../components/Mask.astro';
+import P5PunkOrnament from '../components/P5PunkOrnament.astro';
+import PhantomFigure from '../components/PhantomFigure.astro';
+import RansomText from '../components/RansomText.astro';
+import { experiencesData, translations } from '../data/translations';
+
+const exp = translations.id.experience;
+const rosterArc = ['-10px', '8px', '16px', '0px'];
+---
+
+<Base title="Pengalaman // Confidant">
+  <P5PunkOrnament variant="experience" />
+  <section class="page conf-page" id="exp-stage" data-stage="roster">
+    <!-- Kilatan transisi merah-hitam saat masuk ke Tahap 2 -->
+    <div class="stage-flash" id="stage-flash" aria-hidden="true"></div>
+
+    <!-- ========================================================= -->
+    <!-- TAHAP 1: CONFIDANT ROSTER (selectedIndex === null)        -->
+    <!-- ========================================================= -->
+    <div class="roster-view" id="roster-view">
+      <div class="roster-left">
+        <header class="roster-head">
+          <div id="exp-ransom-wrap">
+            <RansomText text={exp.pageTitle} as="h1" size="lg" />
+          </div>
+          <span class="roster-sub" id="exp-roster-sub">{exp.rosterSub}</span>
+        </header>
+
+        <div class="ribbon-stack" id="roster-list" role="listbox" aria-label="Confidant Roster">
+          {
+            experiencesData.map((item, idx) => (
+              <button
+                type="button"
+                class="roster-ribbon"
+                role="option"
+                data-roster-index={idx}
+                style={`--rx:${rosterArc[idx % rosterArc.length]};`}
+              >
+                <span class="ribbon-slash" aria-hidden="true" />
+                <span class="ribbon-inner">
+                  <span class="ribbon-left">
+                    <span class="ribbon-arcana">{item.arcana}</span>
+                    <span class="ribbon-title">{item.idContent.shortTitle}</span>
+                  </span>
+                  <span class="ribbon-rank-wrap">
+                    <span class="ribbon-rank-lbl">RANK</span>
+                    {item.rank === 'MAX' ? (
+                      <span class="ribbon-rank-max">MAX</span>
+                    ) : (
+                      <span class="ribbon-rank-num">{item.rank}</span>
+                    )}
+                  </span>
+                </span>
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- Kotak Prompt Dialog Bawah Kiri -->
+        <div class="roster-prompt" id="roster-prompt">
+          <span class="prompt-tail" aria-hidden="true"></span>
+          <p class="p5-briefing prompt-text" id="roster-prompt-text">{exp.promptText}</p>
+        </div>
+      </div>
+
+      <!-- Visual Sisi Kanan: Geometris merah-cyan-hitam + siluet Joker + COMMAND // EXPERIENCE -->
+      <div class="roster-right" aria-hidden="true">
+        <div class="geo-backdrop">
+          <div class="geo-red"></div>
+          <div class="geo-cyan"></div>
+          <div class="geo-black halftone"></div>
+        </div>
+        <div class="joker-bust-wrap">
+          <img
+            src="/assets/p5/joker-bust.png"
+            alt=""
+            class="joker-bust-png"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <div class="joker-bust-fallback">
+            <PhantomFigure variant="bust" class="joker-bust-svg" />
+          </div>
+        </div>
+        <p class="command-tag" id="roster-cmd-tag">{exp.commandLabel}</p>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAHAP 2: CONFIDANT DOSSIER INSPECTION (selectedIndex !== null) -->
+    <!-- ========================================================= -->
+    <div class="dossier-view" id="dossier-view" hidden>
+      <!-- Top Bar Navigasi Cepat -->
+      <header class="dos-topbar">
+        <div class="dos-top-left">
+          <RansomText text="CONFIDANT" as="span" size="sm" />
+          <button type="button" class="dos-back-btn" id="dos-back-btn" data-no-confirm>
+            <span class="dos-key">ESC</span>
+            <span id="dos-roster-lbl">{exp.rosterBtn}</span>
+          </button>
+        </div>
+
+        <div class="dos-l1r1-bar">
+          <button type="button" class="lr-btn" id="dos-l1-btn" data-no-confirm aria-label="Previous experience">
+            L1
+          </button>
+          <div class="lr-active-box">
+            <span class="lr-active-title" id="lr-active-title">Ketua Pelaksana Border Wisuda</span>
+          </div>
+          <button type="button" class="lr-btn" id="dos-r1-btn" data-no-confirm aria-label="Next experience">
+            R1
+          </button>
+        </div>
+      </header>
+
+      <!-- Konten 2 Kolom Tahap 2 -->
+      <div class="dos-grid" id="dos-grid">
+        <!-- KOLOM KIRI: Layered Artwork Tinta Kontras Tinggi + Pita Nama + Kotak Bio -->
+        <div class="dos-col-left">
+          <div class="layered-art">
+            <!-- Lapisan belakang: Siluet Joker hitam outline putih -->
+            <div class="art-back-joker" aria-hidden="true">
+              <PhantomFigure variant="bust" class="art-joker-sil" />
+            </div>
+
+            <!-- Lapisan depan: Ilustrasi tinta hitam-putih tajam sesuai kategori -->
+            <div class="art-front-ink" id="art-front-ink" aria-hidden="true">
+              <!-- Diisi dinamis via JS berdasarkan iconType -->
+            </div>
+          </div>
+
+          <div class="dos-role-ransom" id="dos-role-ransom">
+            <RansomText text="Ketua Pelaksana Border Wisuda POLBAN" as="h2" size="sm" />
+          </div>
+
+          <div class="dos-org-box">
+            <span class="dos-period" id="dos-period">2026 // SELESAI</span>
+            <p class="dos-org-name" id="dos-org-name">HIMPUNAN MAHASISWA TEKNIK INFORMATIKA</p>
+            <p class="p5-briefing dos-summary" id="dos-summary"></p>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: Kartu Tarot Miring + 10 Bintang + Kotak Dialog Pencapaian -->
+        <div class="dos-col-right">
+          <div class="dos-top-block">
+            <!-- Kartu Tarot Miring (-8deg) -->
+            <div class="dos-tarot-wrap">
+              <img src="" alt="" class="dos-tarot-img" id="dos-tarot-img" />
+              <div class="dos-tarot-fallback" id="dos-tarot-fallback">
+                <Burst class="dtf-burst" spikes={12} inner={0.45} />
+                <span class="dtf-arcana" id="dtf-arcana">EMPEROR</span>
+              </div>
+            </div>
+
+            <!-- Arcana, Rank, & Bar 10 Bintang -->
+            <div class="dos-rank-info">
+              <div class="dos-arcana-row">
+                <span class="dar-lbl">ARCANA</span>
+                <span class="dar-val" id="dos-arcana-val">EMPEROR</span>
+              </div>
+
+              <div class="dos-rank-row">
+                <span class="drr-lbl">RANK</span>
+                <span class="drr-val" id="dos-rank-val">MAX</span>
+                <Mask class="drr-mask" />
+              </div>
+
+              <div class="ten-stars" id="dos-ten-stars" aria-label="10 Star Bond Rank">
+                <!-- 10 bintang dirender dinamis -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Kotak Dialog Pencapaian (Key Milestones) dengan ekor menunjuk kiri -->
+          <div class="dos-milestones-box">
+            <span class="dm-tail" aria-hidden="true"></span>
+            <h3 class="dm-head" id="dos-milestones-title">{exp.milestonesTitle}</h3>
+            <ul class="dm-list" id="dos-highlights"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { gsap, prefersReducedMotion } from '../scripts/motion';
+  import { p5Audio } from '../scripts/audio';
+  import { getLang, t } from '../scripts/i18n';
+  import { renderRansomHtml } from '../scripts/ransom';
+  import { experiencesData } from '../data/translations';
+
+  const INK_ICONS: Record<string, string> = {
+    leader: `<svg viewBox="0 0 140 140"><polygon fill="#050505" stroke="#f4f4f4" stroke-width="5" points="16,112 24,38 52,66 70,22 88,66 116,38 124,112"/><polygon fill="#f4f4f4" points="32,102 36,56 54,74 70,38 86,74 104,56 108,102"/><polygon fill="#050505" points="58,92 70,66 82,92"/></svg>`,
+    organization: `<svg viewBox="0 0 140 140"><polygon fill="#050505" stroke="#f4f4f4" stroke-width="5" points="70,12 126,46 108,122 32,122 14,46"/><circle cx="70" cy="48" r="14" fill="#f4f4f4"/><circle cx="44" cy="78" r="11" fill="#f4f4f4"/><circle cx="96" cy="78" r="11" fill="#f4f4f4"/><path fill="#f4f4f4" d="M32,114 Q70,84 108,114 Z"/></svg>`,
+    academic: `<svg viewBox="0 0 140 140"><polygon fill="#050505" stroke="#f4f4f4" stroke-width="5" points="14,52 70,22 126,52 70,82"/><polygon fill="#f4f4f4" points="34,72 70,92 106,72 106,104 70,122 34,104"/><polygon fill="#050505" points="50,86 70,96 90,86 90,104 70,114 50,104"/></svg>`,
+    tech: `<svg viewBox="0 0 140 140"><polygon fill="#050505" stroke="#f4f4f4" stroke-width="5" points="22,22 118,16 124,118 16,124"/><polyline fill="none" stroke="#f4f4f4" stroke-width="9" stroke-linecap="square" points="54,48 34,70 54,92"/><polyline fill="none" stroke="#f4f4f4" stroke-width="9" stroke-linecap="square" points="86,48 106,70 86,92"/><line stroke="#f4f4f4" stroke-width="8" x1="76" y1="42" x2="64" y2="98"/></svg>`,
+  };
+
+  function initConfidantV6() {
+    const stage = document.getElementById('exp-stage');
+    if (!stage) return;
+
+    const rosterView = document.getElementById('roster-view') as HTMLElement | null;
+    const dossierView = document.getElementById('dossier-view') as HTMLElement | null;
+    const stageFlash = document.getElementById('stage-flash') as HTMLElement | null;
+    const ribbons = stage.querySelectorAll('.roster-ribbon');
+
+    let selectedIndex: number | null = null;
+    const total = experiencesData.length;
+    const reduced = prefersReducedMotion();
+
+    function applyRosterLang() {
+      const lang = getLang();
+      const dict = t(lang).experience;
+      const ransomEl = stage.querySelector('#exp-ransom-wrap .rt-wrap');
+      const subEl = document.getElementById('exp-roster-sub');
+      const promptEl = document.getElementById('roster-prompt-text');
+      const cmdEl = document.getElementById('roster-cmd-tag');
+      const rosterBtnLbl = document.getElementById('dos-roster-lbl');
+
+      if (ransomEl) {
+        ransomEl.setAttribute('aria-label', dict.pageTitle);
+        ransomEl.innerHTML = renderRansomHtml(dict.pageTitle);
+      }
+      if (subEl) subEl.textContent = dict.rosterSub;
+      if (promptEl) promptEl.textContent = dict.promptText;
+      if (cmdEl) cmdEl.textContent = dict.commandLabel;
+      if (rosterBtnLbl) rosterBtnLbl.textContent = dict.rosterBtn;
+
+      ribbons.forEach((rb, idx) => {
+        const item = experiencesData[idx];
+        const titleEl = rb.querySelector('.ribbon-title');
+        if (item && titleEl) {
+          titleEl.textContent = lang === 'en' ? item.enContent.shortTitle : item.idContent.shortTitle;
+        }
+      });
+    }
+
+    function renderDossier(idx: number, animate = true) {
+      const item = experiencesData[idx];
+      if (!item) return;
+      const lang = getLang();
+      const dict = t(lang).experience;
+      const content = lang === 'en' ? item.enContent : item.idContent;
+
+      const set = (id: string, val: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      set('lr-active-title', content.shortTitle);
+      set('dos-period', content.period);
+      set('dos-org-name', content.organization);
+      set('dos-summary', content.summary);
+      set('dos-arcana-val', item.arcana);
+      set('dtf-arcana', item.arcana);
+      set('dos-milestones-title', dict.milestonesTitle);
+
+      const rankEl = document.getElementById('dos-rank-val');
+      if (rankEl) {
+        rankEl.textContent = String(item.rank);
+        rankEl.classList.toggle('is-max', item.rank === 'MAX');
+      }
+
+      const roleWrap = stage.querySelector('#dos-role-ransom .rt-wrap');
+      if (roleWrap) {
+        roleWrap.setAttribute('aria-label', content.fullRole);
+        roleWrap.innerHTML = renderRansomHtml(content.fullRole);
+      }
+
+      const inkEl = document.getElementById('art-front-ink');
+      if (inkEl) inkEl.innerHTML = INK_ICONS[item.iconType] || INK_ICONS.leader;
+
+      const tarotImg = document.getElementById('dos-tarot-img') as HTMLImageElement | null;
+      const tarotFallback = document.getElementById('dos-tarot-fallback') as HTMLElement | null;
+      if (tarotImg && tarotFallback) {
+        tarotImg.style.display = 'block';
+        tarotFallback.style.display = 'none';
+        tarotImg.src = item.tarotImage;
+        tarotImg.alt = `Arcana ${item.arcana}`;
+        tarotImg.onerror = () => {
+          tarotImg.style.display = 'none';
+          tarotFallback.style.display = 'flex';
+        };
+      }
+
+      const starsEl = document.getElementById('dos-ten-stars');
+      if (starsEl) {
+        starsEl.innerHTML = Array.from({ length: 10 }, (_, i) => {
+          const filled = i < item.starsFilled;
+          return `<span class="t-star ${filled ? 'is-filled' : ''}">★</span>`;
+        }).join('');
+      }
+
+      const hlEl = document.getElementById('dos-highlights');
+      if (hlEl) {
+        hlEl.innerHTML = content.highlights
+          .map(
+            (h) => `
+            <li class="p5-briefing">
+              <span class="dm-bul" aria-hidden="true">▶</span>
+              <span>${h}</span>
+            </li>`
+          )
+          .join('');
+      }
+
+      if (animate && !reduced) {
+        const grid = document.getElementById('dos-grid');
+        if (grid) {
+          gsap.fromTo(
+            grid,
+            { x: 35, opacity: 0.35 },
+            { x: 0, opacity: 1, duration: 0.24, ease: 'expo.out' }
+          );
+        }
+      }
+    }
+
+    function openStage2(idx: number) {
+      selectedIndex = idx;
+      stage.setAttribute('data-stage', 'dossier');
+      if (rosterView) rosterView.hidden = true;
+      if (dossierView) dossierView.hidden = false;
+
+      renderDossier(idx, false);
+
+      if (!reduced && stageFlash && dossierView) {
+        gsap.fromTo(stageFlash, { opacity: 0.85 }, { opacity: 0, duration: 0.25, ease: 'expo.out' });
+        gsap.fromTo(
+          dossierView,
+          { scale: 1.05, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.28, ease: 'expo.out' }
+        );
+      }
+    }
+
+    function backToStage1() {
+      if (selectedIndex === null) return;
+      selectedIndex = null;
+      stage.setAttribute('data-stage', 'roster');
+      p5Audio.playBack();
+      if (dossierView) dossierView.hidden = true;
+      if (rosterView) rosterView.hidden = false;
+
+      if (!reduced && rosterView) {
+        gsap.fromTo(rosterView, { x: -30, opacity: 0.5 }, { x: 0, opacity: 1, duration: 0.22, ease: 'expo.out' });
+      }
+    }
+
+    function cycleDossier(delta: number) {
+      if (selectedIndex === null) return;
+      selectedIndex = (selectedIndex + delta + total) % total;
+      p5Audio.playHover();
+      renderDossier(selectedIndex, true);
+    }
+
+    const rosterList = document.getElementById('roster-list');
+    let hoveredIndex: number | null = null;
+
+    function syncRosterHover() {
+      ribbons.forEach((rb, i) => {
+        rb.classList.toggle('is-hovered', hoveredIndex === i);
+      });
+    }
+
+    ribbons.forEach((rb, idx) => {
+      rb.addEventListener('pointerenter', () => {
+        hoveredIndex = idx;
+        syncRosterHover();
+      });
+      rb.addEventListener('focus', () => {
+        hoveredIndex = idx;
+        syncRosterHover();
+      });
+      rb.addEventListener('blur', () => {
+        if (hoveredIndex === idx) {
+          hoveredIndex = null;
+          syncRosterHover();
+        }
+      });
+      rb.addEventListener('click', () => openStage2(idx));
+    });
+
+    rosterList?.addEventListener('mouseleave', () => {
+      hoveredIndex = null;
+      syncRosterHover();
+    });
+
+    document.getElementById('dos-back-btn')?.addEventListener('click', backToStage1);
+    document.getElementById('dos-l1-btn')?.addEventListener('click', () => cycleDossier(-1));
+    document.getElementById('dos-r1-btn')?.addEventListener('click', () => cycleDossier(1));
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!document.getElementById('exp-stage')) return;
+      if (selectedIndex === null) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        backToStage1();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        cycleDossier(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        cycleDossier(1);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('p5-lang-change', () => {
+      applyRosterLang();
+      if (selectedIndex !== null) renderDossier(selectedIndex, false);
+    });
+
+    applyRosterLang();
+
+    if (!reduced) {
+      gsap.from('.roster-ribbon', {
+        x: -60,
+        opacity: 0,
+        duration: 0.3,
+        stagger: 0.05,
+        ease: 'expo.out',
+      });
+      gsap.from('.roster-right', {
+        x: 60,
+        opacity: 0,
+        duration: 0.38,
+        ease: 'expo.out',
+        delay: 0.08,
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', initConfidantV6);
+</script>
+
+<style>
+  .conf-page {
+    position: relative;
+  }
+
+  .stage-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: linear-gradient(135deg, var(--red), var(--black));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ========================================================= */
+  /* TAHAP 1: CONFIDANT ROSTER (45% Kiri : 55% Kanan)          */
+  /* ========================================================= */
+  .roster-view {
+    display: grid;
+    grid-template-columns: 45fr 55fr;
+    gap: clamp(1.5rem, 3.5vw, 3rem);
+    align-items: center;
+  }
+  .roster-view[hidden],
+  .dossier-view[hidden] {
+    display: none;
+  }
+
+  .roster-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .roster-sub {
+    padding: 0.16rem 0.75rem;
+    background: var(--red);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.92rem;
+    letter-spacing: 0.08em;
+    transform: skewX(-12deg);
+    box-shadow: 4px 4px 0 var(--black);
+  }
+
+  .ribbon-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .roster-ribbon {
+    position: relative;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    transform: translateX(var(--rx)) skewX(-8deg);
+    cursor: pointer;
+    outline: none;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Tebasan merah menyala di belakang pita putih saat hover */
+  .ribbon-slash {
+    position: absolute;
+    inset: -5px -14px -5px -8px;
+    background: var(--red);
+    clip-path: polygon(2% 0, 100% 4%, 97% 100%, 0 95%);
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity 0.12s ease, transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 0;
+  }
+
+  .ribbon-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 1.2rem;
+    background: #ffffff;
+    color: var(--black);
+    border: 3px solid var(--black);
+    clip-path: polygon(1.5% 0, 100% 3%, 98.5% 100%, 0 97%);
+    box-shadow: 6px 6px 0 var(--black);
+  }
+
+  .ribbon-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    min-width: 0;
+  }
+  .ribbon-arcana {
+    font-family: var(--f-heavy);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--red);
+  }
+  .ribbon-title {
+    font-family: var(--f-display);
+    font-size: clamp(1.1rem, 1.85vw, 1.45rem);
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: var(--black);
+  }
+
+  .ribbon-rank-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    flex-shrink: 0;
+  }
+  .ribbon-rank-lbl {
+    font-family: var(--f-heavy);
+    font-size: 0.68rem;
+    color: #444;
+  }
+  .ribbon-rank-num {
+    font-family: var(--f-display);
+    font-size: 1.8rem;
+    line-height: 0.85;
+    color: var(--black);
+  }
+  .ribbon-rank-max {
+    padding: 0.1rem 0.42rem;
+    background: var(--black);
+    color: var(--yellow);
+    font-family: var(--f-display);
+    font-size: 1.15rem;
+    line-height: 1;
+    box-shadow: 3px 3px 0 var(--red);
+  }
+
+  .roster-ribbon.is-hovered {
+    transform: translateX(calc(var(--rx) + 28px)) skewX(-8deg) scale(1.02);
+  }
+  .roster-ribbon.is-hovered .ribbon-slash {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Prompt Dialog Bawah Kiri */
+  .roster-prompt {
+    position: relative;
+    padding: 0.85rem 1.2rem;
+    background: var(--black);
+    border: 3px solid var(--white);
+    clip-path: polygon(1% 0, 100% 3%, 98% 100%, 0 97%);
+    box-shadow: 6px 6px 0 var(--red);
+  }
+  .prompt-text {
+    margin: 0;
+    color: var(--white);
+  }
+
+  /* Sisi Kanan Tahap 1 */
+  .roster-right {
+    position: relative;
+    min-height: 440px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .geo-backdrop {
+    position: absolute;
+    inset: 0;
+  }
+  .geo-red {
+    position: absolute;
+    inset: 6% 8% 10% 10%;
+    background: var(--red);
+    clip-path: polygon(12% 0, 100% 8%, 88% 100%, 0 92%);
+  }
+  .geo-cyan {
+    position: absolute;
+    inset: 14% 2% 4% 20%;
+    background: var(--cyan);
+    clip-path: polygon(0 12%, 94% 0, 100% 88%, 8% 100%);
+    opacity: 0.85;
+  }
+  .geo-black {
+    position: absolute;
+    inset: 10% 6% 8% 14%;
+    background-color: var(--black);
+    clip-path: polygon(6% 4%, 96% 0, 92% 96%, 0 100%);
+  }
+  .joker-bust-wrap {
+    position: relative;
+    z-index: 2;
+    width: 82%;
+    max-width: 390px;
+  }
+  .joker-bust-png {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(8px 8px 0 var(--red));
+  }
+  .joker-bust-fallback {
+    display: none;
+  }
+  .joker-bust-fallback :global(.joker-bust-svg) {
+    width: 100%;
+    filter: drop-shadow(8px 8px 0 var(--red));
+  }
+  .command-tag {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.75rem;
+    z-index: 3;
+    margin: 0;
+    padding: 0.25rem 0.9rem;
+    background: var(--black);
+    color: var(--yellow);
+    border: 3px solid var(--white);
+    font-family: var(--f-display);
+    font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+    letter-spacing: 0.06em;
+    transform: skewX(-12deg);
+    box-shadow: 5px 5px 0 var(--red);
+  }
+
+  /* ========================================================= */
+  /* TAHAP 2: CONFIDANT DOSSIER INSPECTION                     */
+  /* ========================================================= */
+  .dos-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .dos-top-left {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .dos-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.75rem;
+    border: 2px solid var(--white);
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.92rem;
+    transform: skewX(-12deg);
+    box-shadow: 4px 4px 0 var(--red);
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .dos-back-btn:hover {
+    background: var(--cyan);
+    color: var(--black);
+    border-color: var(--black);
+  }
+  .dos-key {
+    padding: 0.04rem 0.32rem;
+    background: var(--red);
+    color: var(--white);
+    font-size: 0.75rem;
+  }
+
+  /* Navigasi cepat L1 [ Title ] R1 */
+  .dos-l1r1-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .lr-btn {
+    padding: 0.28rem 0.72rem;
+    border: 2.5px solid var(--white);
+    background: var(--black);
+    color: var(--yellow);
+    font-family: var(--f-display);
+    font-size: 1rem;
+    transform: skewX(-12deg);
+    box-shadow: 3px 3px 0 var(--red);
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .lr-btn:hover {
+    background: var(--red);
+    color: var(--white);
+  }
+  .lr-active-box {
+    padding: 0.28rem 1rem;
+    background: var(--white);
+    color: var(--black);
+    border: 2.5px solid var(--black);
+    transform: skewX(-12deg);
+    box-shadow: 4px 4px 0 var(--black);
+  }
+  .lr-active-title {
+    font-family: var(--f-display);
+    font-size: clamp(0.9rem, 1.5vw, 1.15rem);
+    letter-spacing: 0.03em;
+  }
+
+  .dos-grid {
+    display: grid;
+    grid-template-columns: 44fr 56fr;
+    gap: clamp(1.5rem, 3.5vw, 2.8rem);
+    align-items: start;
+  }
+
+  /* Kolom Kiri Tahap 2 */
+  .dos-col-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .layered-art {
+    position: relative;
+    height: 220px;
+    background: var(--red);
+    border: 4px solid var(--white);
+    clip-path: polygon(2% 0, 100% 3%, 98% 100%, 0 97%);
+    box-shadow: 8px 8px 0 var(--black);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+  .art-back-joker {
+    position: absolute;
+    left: -10%;
+    top: -12%;
+    width: 72%;
+    opacity: 0.35;
+    filter: contrast(2) drop-shadow(-4px -4px 0 var(--white));
+    pointer-events: none;
+  }
+  .art-back-joker :global(.art-joker-sil) {
+    width: 100%;
+  }
+  .art-front-ink {
+    position: relative;
+    z-index: 2;
+    width: 135px;
+    height: 135px;
+    filter: drop-shadow(6px 6px 0 var(--black));
+  }
+  .art-front-ink :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .dos-role-ransom {
+    margin-top: -1.6rem;
+    position: relative;
+    z-index: 3;
+  }
+
+  .dos-org-box {
+    padding: 1rem 1.15rem;
+    background: var(--black);
+    border: 3px solid var(--white);
+    clip-path: polygon(1% 0, 100% 2%, 99% 100%, 0 98%);
+    box-shadow: 6px 6px 0 var(--red);
+  }
+  .dos-period {
+    display: inline-block;
+    margin-bottom: 0.35rem;
+    padding: 0.08rem 0.55rem;
+    background: var(--cyan);
+    color: var(--black);
+    font-family: var(--f-display);
+    font-size: 0.85rem;
+    transform: skewX(-12deg);
+  }
+  .dos-org-name {
+    margin: 0 0 0.65rem;
+    font-family: var(--f-display);
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+    color: var(--yellow);
+  }
+  .dos-summary {
+    margin: 0;
+    color: rgb(244 244 244 / 0.92);
+  }
+
+  /* Kolom Kanan Tahap 2 */
+  .dos-col-right {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+  .dos-top-block {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .dos-tarot-wrap {
+    width: 120px;
+    aspect-ratio: 2 / 3.1;
+    padding: 0.3rem;
+    background: var(--white);
+    border: 3px solid var(--red);
+    transform: rotate(-8deg);
+    box-shadow: 6px 6px 0 var(--black);
+    overflow: hidden;
+  }
+  .dos-tarot-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .dos-tarot-fallback {
+    display: none;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--black);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem;
+    text-align: center;
+  }
+  .dos-tarot-fallback :global(.dtf-burst) {
+    position: absolute;
+    inset: 8%;
+    color: var(--red);
+    opacity: 0.65;
+  }
+  .dtf-arcana {
+    position: relative;
+    font-family: var(--f-display);
+    font-size: 1rem;
+    color: var(--yellow);
+    letter-spacing: 0.06em;
+  }
+
+  .dos-rank-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .dos-arcana-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .dar-lbl {
+    padding: 0.1rem 0.5rem;
+    background: var(--red);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.85rem;
+    transform: skewX(-12deg);
+  }
+  .dar-val {
+    font-family: var(--f-display);
+    font-size: 1.5rem;
+    letter-spacing: 0.05em;
+    color: var(--white);
+  }
+
+  .dos-rank-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .drr-lbl {
+    font-family: var(--f-heavy);
+    font-size: 0.82rem;
+    color: var(--cyan);
+  }
+  .drr-val {
+    font-family: var(--f-display);
+    font-size: 1.8rem;
+    line-height: 0.9;
+    color: var(--white);
+  }
+  .drr-val.is-max {
+    padding: 0.1rem 0.55rem;
+    background: var(--yellow);
+    color: var(--black);
+    transform: skewX(-10deg);
+    box-shadow: 3px 3px 0 var(--red);
+  }
+  .dos-rank-row :global(.drr-mask) {
+    width: 28px;
+    color: var(--white);
+  }
+
+  .ten-stars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+  .ten-stars :global(.t-star) {
+    font-size: 1.25rem;
+    line-height: 1;
+    color: #3a3a3a;
+  }
+  .ten-stars :global(.t-star.is-filled) {
+    color: var(--yellow);
+    text-shadow: 0 0 8px rgb(255 230 0 / 0.55), 2px 2px 0 var(--black);
+  }
+
+  /* Kotak Dialog Pencapaian (Key Milestones) dengan ekor menunjuk kiri */
+  .dos-milestones-box {
+    position: relative;
+    padding: 1.25rem 1.4rem;
+    background: var(--black);
+    border: 4px solid var(--white);
+    clip-path: polygon(1% 0, 100% 1.5%, 99% 100%, 0 98.5%);
+    box-shadow: 8px 8px 0 var(--red);
+  }
+  .dm-head {
+    display: inline-block;
+    margin: 0 0 0.8rem;
+    padding: 0.14rem 0.7rem;
+    background: var(--red);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    transform: skewX(-12deg);
+  }
+  .dm-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .dm-list :global(li) {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    color: rgb(244 244 244 / 0.94);
+  }
+  .dm-list :global(.dm-bul) {
+    color: var(--red);
+    font-size: 0.88rem;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 920px) {
+    .roster-view,
+    .dos-grid {
+      grid-template-columns: 1fr;
+    }
+    .roster-right {
+      min-height: 280px;
+    }
+    .dos-top-block {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

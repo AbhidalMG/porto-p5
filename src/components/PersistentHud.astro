@@ -1,0 +1,553 @@
+---
+// Persistent HUD Persona 5 (z-index: 50)
+// Pojok Kiri Atas: Tanggal/Jam real-time + tombol [ESC] Back di halaman dalam
+// Pojok Kiri Bawah: Status Level & EXP (LV. 21 | INFORMATICS + jumlah misi)
+// Pojok Kanan Bawah: Indikator konsol ([CLICK] Confirm, [ESC] Back, [M] BGM/SFX)
+import profile from '../data/profile.json';
+import projects from '../data/projects.json';
+
+const lv = 20 + (profile.semester || 5);
+const missionCount = String(projects.length).padStart(2, '0');
+---
+
+<div class="hud-layer" transition:persist aria-label="Heads-Up Display">
+  <!-- Pojok Kiri Atas: Tanggal, Jam, Sakelar Bahasa [ ID / EN ], & Tombol Back -->
+  <div class="hud-tl">
+    <div class="hud-tl-top">
+      <div class="hud-cal" aria-hidden="true">
+        <div class="hud-date-box">
+          <span class="hud-mm" data-p5-month>12</span>
+          <span class="hud-sl">/</span>
+          <span class="hud-dd" data-p5-day>08</span>
+        </div>
+        <div class="hud-meta-col">
+          <div class="hud-meta-top">
+            <span class="hud-dow" data-p5-dow>TUE</span>
+            <span class="hud-clock" data-p5-clock>18:48</span>
+          </div>
+          <span class="hud-phase" data-p5-phase>AFTER SCHOOL</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="hud-lang-btn"
+        class="hud-lang"
+        data-no-confirm
+        aria-label="Ganti bahasa Indonesia atau English"
+        title="Switch Language [ID / EN]"
+      >
+        <span class="lang-opt is-active" data-lang-id>ID</span>
+        <span class="lang-sep">/</span>
+        <span class="lang-opt" data-lang-en>EN</span>
+      </button>
+    </div>
+
+    <a href="/" id="hud-back-btn" class="hud-back" data-no-confirm>
+      <span class="hud-key">ESC</span>
+      <span data-hud-hub>COMMAND HUB</span>
+    </a>
+  </div>
+
+  <!-- Pojok Kiri Bawah: Level & EXP -->
+  <div class="hud-bl" aria-hidden="true">
+    <div class="hud-lv-row">
+      <span class="hud-lv">LV.{lv}</span>
+      <span class="hud-dept">INFORMATICS</span>
+    </div>
+    <div class="hud-exp-wrap">
+      <span class="hud-exp-label">EXP</span>
+      <div class="hud-exp-track">
+        <div class="hud-exp-fill" style="width: 78%"></div>
+      </div>
+      <span class="hud-yen">MISSIONS: {missionCount}</span>
+    </div>
+  </div>
+
+  <!-- Pojok Kanan Bawah: Kontrol Konsol & Audio -->
+  <aside class="hud-br" aria-label="Kontrol navigasi dan audio">
+    <div class="hud-prompts" aria-hidden="true">
+      <span class="hud-prompt"><b>[CLICK]</b> <span data-hud-confirm>Confirm</span></span>
+      <span class="hud-prompt" data-esc-hint><b>[ESC]</b> <span data-hud-back>Back</span></span>
+    </div>
+    <div class="hud-audio-group">
+      <button
+        type="button"
+        id="bgm-toggle"
+        class="sb-btn sb-bgm"
+        data-no-confirm
+        aria-pressed="false"
+        title="Putar / hentikan backsound [M]"
+      >
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span data-bgm-label>BGM: OFF</span>
+      </button>
+      <button
+        type="button"
+        id="sfx-toggle"
+        class="sb-btn sb-sfx"
+        data-no-confirm
+        aria-pressed="false"
+        title="Bisukan / nyalakan efek suara [M]"
+      >
+        <span data-sfx-label>SFX: ON</span>
+      </button>
+    </div>
+  </aside>
+</div>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { p5Audio, bindInteractiveSounds } from '../scripts/audio';
+  import { getLang, toggleLang, t } from '../scripts/i18n';
+
+  bindInteractiveSounds();
+
+  function syncLangHud() {
+    const lang = getLang();
+    document.documentElement.lang = lang;
+    const idEl = document.querySelector('[data-lang-id]');
+    const enEl = document.querySelector('[data-lang-en]');
+    if (idEl) idEl.classList.toggle('is-active', lang === 'id');
+    if (enEl) enEl.classList.toggle('is-active', lang === 'en');
+
+    const dict = t(lang).hud;
+    const cEl = document.querySelector('[data-hud-confirm]');
+    const bEl = document.querySelector('[data-hud-back]');
+    const hEl = document.querySelector('[data-hud-hub]');
+    if (cEl) cEl.textContent = dict.confirm;
+    if (bEl) bEl.textContent = dict.back;
+    if (hEl) hEl.textContent = dict.commandHub;
+  }
+
+  function updateHudClock() {
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    const dows = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const h = now.getHours();
+    const phase =
+      h < 6 ? 'MIDNIGHT' : h < 12 ? 'MORNING' : h < 16 ? 'DAYTIME' : h < 19 ? 'AFTER SCHOOL' : 'NIGHT';
+
+    document.querySelectorAll('[data-p5-month]').forEach((el) => (el.textContent = mm));
+    document.querySelectorAll('[data-p5-day]').forEach((el) => (el.textContent = dd));
+    document.querySelectorAll('[data-p5-clock]').forEach((el) => (el.textContent = `${hh}:${min}`));
+    document.querySelectorAll('[data-p5-dow]').forEach((el) => {
+      el.textContent = dows[now.getDay()];
+      el.classList.toggle('is-sun', now.getDay() === 0);
+    });
+    document.querySelectorAll('[data-p5-phase]').forEach((el) => (el.textContent = phase));
+  }
+
+  function syncRouteHud() {
+    const isHome = location.pathname === '/' || location.pathname === '/index.html';
+    const backBtn = document.getElementById('hud-back-btn');
+    const escHint = document.querySelector('[data-esc-hint]') as HTMLElement | null;
+    if (backBtn) backBtn.classList.toggle('is-hidden', isHome);
+    if (escHint) escHint.style.opacity = isHome ? '0.45' : '1';
+  }
+
+  function syncAudioUi() {
+    const bgmBtn = document.getElementById('bgm-toggle');
+    const sfxBtn = document.getElementById('sfx-toggle');
+    const bgmLbl = document.querySelector('[data-bgm-label]');
+    const sfxLbl = document.querySelector('[data-sfx-label]');
+    if (!bgmBtn || !sfxBtn) return;
+
+    const playing = p5Audio.isBgmPlaying();
+    const muted = p5Audio.isMuted();
+
+    bgmBtn.setAttribute('aria-pressed', String(playing));
+    bgmBtn.classList.toggle('is-playing', playing);
+    if (bgmLbl) bgmLbl.textContent = playing ? 'BGM: ON' : 'BGM: OFF';
+
+    sfxBtn.setAttribute('aria-pressed', String(!muted));
+    sfxBtn.classList.toggle('is-muted', muted);
+    if (sfxLbl) sfxLbl.textContent = muted ? 'SFX: OFF' : 'SFX: ON';
+  }
+
+  document.getElementById('bgm-toggle')?.addEventListener('click', () => {
+    p5Audio.playSelect();
+    p5Audio.toggleBgm();
+  });
+
+  document.getElementById('sfx-toggle')?.addEventListener('click', () => {
+    p5Audio.toggleMute();
+  });
+
+  document.getElementById('hud-lang-btn')?.addEventListener('click', () => {
+    p5Audio.playHover();
+    toggleLang();
+  });
+
+  document.getElementById('hud-back-btn')?.addEventListener('click', () => {
+    p5Audio.playBack();
+  });
+
+  // Keyboard shortcuts: [ESC] back to Command Hub (jika modal tidak terbuka), [M] toggle mute
+  if (!(window as any).__p5HudKeysBound) {
+    (window as any).__p5HudKeysBound = true;
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      if (e.key === 'Escape') {
+        const modalOpen = document.getElementById('dossier-modal')?.classList.contains('is-open');
+        const expDossierOpen = document.getElementById('exp-stage')?.getAttribute('data-stage') === 'dossier';
+        if (modalOpen || expDossierOpen) return;
+        const isHome = location.pathname === '/' || location.pathname === '/index.html';
+        if (!isHome) {
+          e.preventDefault();
+          p5Audio.playBack();
+          navigate('/');
+        }
+      } else if (e.key === 'm' || e.key === 'M') {
+        p5Audio.toggleMute();
+      }
+    });
+    setInterval(updateHudClock, 15000);
+  }
+
+  window.addEventListener('p5-audio-change', syncAudioUi);
+  window.addEventListener('p5-lang-change', syncLangHud);
+  document.addEventListener('astro:page-load', () => {
+    updateHudClock();
+    syncRouteHud();
+    syncAudioUi();
+    syncLangHud();
+  });
+
+  updateHudClock();
+  syncRouteHud();
+  syncAudioUi();
+  syncLangHud();
+</script>
+
+<style>
+  .hud-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  /* === TOP LEFT: Calendar & Back === */
+  .hud-tl {
+    position: fixed;
+    top: clamp(0.75rem, 2.2vh, 1.35rem);
+    left: clamp(0.75rem, 2.2vw, 1.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    pointer-events: auto;
+  }
+  .hud-tl-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .hud-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.22rem 0.65rem;
+    background: var(--black);
+    color: rgb(244 244 244 / 0.55);
+    border: 2.5px solid var(--white);
+    font-family: var(--f-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    transform: skewX(-12deg) rotate(-2deg);
+    box-shadow: 4px 4px 0 var(--red);
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .hud-lang:hover {
+    border-color: var(--cyan);
+    transform: skewX(-12deg) rotate(-2deg) translate(-2px, -2px);
+  }
+  .hud-lang .lang-opt.is-active {
+    color: var(--yellow);
+    text-shadow: 0 0 8px rgb(255 230 0 / 0.55);
+  }
+  .hud-lang .lang-sep {
+    color: var(--red);
+  }
+
+  .hud-cal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    rotate: -4deg;
+    transform-origin: left top;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hud-date-box {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.12rem 0.6rem;
+    background: var(--black);
+    color: var(--white);
+    border: 2.5px solid var(--white);
+    font-family: var(--f-display);
+    line-height: 1;
+    clip-path: polygon(0 6%, 100% 0, 95% 100%, 4% 94%);
+    box-shadow: 4px 4px 0 var(--red);
+  }
+  .hud-mm {
+    font-size: 1.5rem;
+  }
+  .hud-sl {
+    margin: 0 0.08rem;
+    color: var(--red);
+    font-size: 1.25rem;
+  }
+  .hud-dd {
+    font-size: 1.9rem;
+  }
+
+  .hud-meta-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+  }
+  .hud-meta-top {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .hud-dow {
+    padding: 0.05rem 0.45rem;
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--f-display);
+    font-size: 0.95rem;
+    line-height: 1.1;
+    transform: skewX(-12deg);
+    box-shadow: 2px 2px 0 var(--black);
+  }
+  .hud-dow.is-sun {
+    background: var(--red);
+    color: var(--white);
+  }
+  .hud-clock {
+    padding: 0.05rem 0.42rem;
+    background: var(--black);
+    color: var(--cyan);
+    border: 1.5px solid var(--cyan);
+    font-family: var(--f-display);
+    font-size: 0.88rem;
+    line-height: 1.1;
+    transform: skewX(-12deg);
+  }
+  .hud-phase {
+    width: fit-content;
+    padding: 0.06rem 0.5rem;
+    background: var(--black);
+    color: var(--yellow);
+    font-family: var(--f-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    transform: skewX(-12deg);
+    box-shadow: 2px 2px 0 var(--red);
+  }
+
+  .hud-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--black);
+    color: var(--white);
+    border: 2px solid var(--white);
+    font-family: var(--f-display);
+    font-size: 0.88rem;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    transform: skewX(-12deg);
+    box-shadow: 4px 4px 0 var(--red);
+    transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  }
+  .hud-back:hover {
+    background: var(--cyan);
+    color: var(--black);
+    border-color: var(--black);
+    transform: skewX(-12deg) translate(3px, -2px);
+  }
+  .hud-back.is-hidden {
+    display: none;
+  }
+  .hud-key {
+    padding: 0.05rem 0.35rem;
+    background: var(--red);
+    color: var(--white);
+    font-size: 0.75rem;
+  }
+
+  /* === BOTTOM LEFT: Level & EXP === */
+  .hud-bl {
+    position: fixed;
+    left: clamp(0.75rem, 2.2vw, 1.5rem);
+    bottom: clamp(0.75rem, 2.2vh, 1.35rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    padding: 0.4rem 0.75rem;
+    background: rgb(5 5 5 / 0.92);
+    border: 2px solid var(--white);
+    clip-path: polygon(0 0, 97% 0, 100% 100%, 3% 100%);
+    box-shadow: 4px 4px 0 var(--red);
+    rotate: -2deg;
+    user-select: none;
+  }
+  .hud-lv-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+  }
+  .hud-lv {
+    font-family: var(--f-display);
+    font-size: 1.25rem;
+    color: var(--yellow);
+    line-height: 1;
+  }
+  .hud-dept {
+    font-family: var(--f-heavy);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--white);
+  }
+  .hud-exp-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .hud-exp-label {
+    font-family: var(--f-display);
+    font-size: 0.72rem;
+    color: var(--cyan);
+  }
+  .hud-exp-track {
+    width: 68px;
+    height: 7px;
+    background: #222;
+    border: 1px solid var(--white);
+    transform: skewX(-18deg);
+    overflow: hidden;
+  }
+  .hud-exp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--yellow));
+  }
+  .hud-yen {
+    font-family: var(--f-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--white);
+  }
+
+  /* === BOTTOM RIGHT: Console Prompts & Audio === */
+  .hud-br {
+    position: fixed;
+    right: clamp(0.75rem, 2.2vw, 1.5rem);
+    bottom: clamp(0.75rem, 2.2vh, 1.35rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+    pointer-events: auto;
+  }
+
+  .hud-prompts {
+    display: flex;
+    gap: 0.55rem;
+    padding: 0.16rem 0.6rem;
+    background: rgb(5 5 5 / 0.9);
+    border: 1.5px solid var(--white);
+    transform: skewX(-12deg);
+    font-family: var(--f-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--white);
+  }
+  .hud-prompt b {
+    color: var(--cyan);
+    font-weight: 400;
+  }
+
+  .hud-audio-group {
+    display: flex;
+    gap: 0.35rem;
+    rotate: -2.5deg;
+  }
+
+  .sb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.32rem 0.68rem;
+    border: 2px solid var(--white);
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+    box-shadow: 3px 3px 0 var(--red);
+    cursor: pointer;
+    transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  }
+  .sb-btn:hover {
+    background: var(--red);
+    color: var(--white);
+    transform: translate(-2px, -2px);
+  }
+  .sb-bgm.is-playing {
+    background: var(--white);
+    color: var(--black);
+    border-color: var(--black);
+  }
+  .sb-sfx.is-muted {
+    opacity: 0.65;
+    text-decoration: line-through;
+  }
+
+  .eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 0.8rem;
+  }
+  .eq i {
+    display: block;
+    width: 3px;
+    height: 28%;
+    background: currentColor;
+  }
+  .sb-bgm.is-playing .eq i {
+    background: var(--red);
+    animation: eq-bounce 0.6s ease-in-out infinite alternate;
+  }
+  .sb-bgm.is-playing .eq i:nth-child(2) { animation-delay: 0.15s; }
+  .sb-bgm.is-playing .eq i:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes eq-bounce {
+    from { height: 25%; }
+    to { height: 100%; }
+  }
+
+  @media (max-width: 720px) {
+    .hud-bl,
+    .hud-prompts {
+      display: none;
+    }
+    .hud-mm { font-size: 1.2rem; }
+    .hud-dd { font-size: 1.5rem; }
+  }
+</style>

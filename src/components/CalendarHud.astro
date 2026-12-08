@@ -1,0 +1,146 @@
+---
+// HUD Kalender & Waktu khas pojok kiri atas Persona 5 + badge "TAKE YOUR TIME"
+interface Props {
+  variant?: 'home' | 'inner';
+}
+const { variant = 'home' } = Astro.props;
+---
+
+<div class:list={['p5-hud', `hud-${variant}`]} aria-hidden="true">
+  <div class="hud-date">
+    <span class="hud-month" data-p5-month>12</span>
+    <span class="hud-slash">/</span>
+    <span class="hud-day" data-p5-day>08</span>
+  </div>
+  <div class="hud-meta">
+    <span class="hud-dow" data-p5-dow>TUE</span>
+    <span class="hud-phase" data-p5-phase>AFTER SCHOOL</span>
+  </div>
+</div>
+
+<script>
+  function updateHud() {
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const dows = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const h = now.getHours();
+    const phase =
+      h < 6 ? 'MIDNIGHT' : h < 12 ? 'MORNING' : h < 16 ? 'DAYTIME' : h < 19 ? 'AFTER SCHOOL' : 'EVENING';
+
+    document.querySelectorAll('[data-p5-month]').forEach((el) => (el.textContent = mm));
+    document.querySelectorAll('[data-p5-day]').forEach((el) => (el.textContent = dd));
+    document.querySelectorAll('[data-p5-dow]').forEach((el) => {
+      el.textContent = dows[now.getDay()];
+      el.classList.toggle('is-sun', now.getDay() === 0);
+    });
+    document.querySelectorAll('[data-p5-phase]').forEach((el) => (el.textContent = phase));
+  }
+
+  document.addEventListener('astro:page-load', updateHud);
+  updateHud();
+</script>
+
+<style>
+  .p5-hud {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .hud-home {
+    position: relative;
+    z-index: 3;
+    rotate: -6deg;
+    transform-origin: left top;
+  }
+
+  .hud-inner {
+    margin-left: auto;
+    rotate: -3deg;
+  }
+
+  .hud-date {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.1rem 0.65rem;
+    background: var(--black);
+    color: var(--white);
+    border: 3px solid var(--white);
+    font-family: var(--f-display);
+    line-height: 1;
+    clip-path: polygon(0 6%, 100% 0, 95% 100%, 4% 94%);
+    box-shadow: 4px 4px 0 var(--black);
+  }
+  .hud-inner .hud-date {
+    box-shadow: 3px 3px 0 var(--red);
+  }
+
+  .hud-month {
+    font-size: 2.1rem;
+  }
+  .hud-slash {
+    margin: 0 0.1rem;
+    color: var(--red);
+    font-size: 1.7rem;
+  }
+  .hud-day {
+    font-size: 2.55rem;
+  }
+  .hud-inner .hud-month {
+    font-size: 1.25rem;
+  }
+  .hud-inner .hud-slash {
+    font-size: 1.1rem;
+  }
+  .hud-inner .hud-day {
+    font-size: 1.45rem;
+  }
+
+  .hud-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .hud-dow {
+    display: inline-block;
+    width: fit-content;
+    padding: 0.05rem 0.5rem;
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--f-display);
+    font-size: 1.15rem;
+    line-height: 1.1;
+    transform: skewX(-12deg);
+    box-shadow: 3px 3px 0 var(--black);
+  }
+  .hud-dow.is-sun {
+    background: var(--black);
+    color: var(--red);
+  }
+  .hud-phase {
+    padding: 0.08rem 0.5rem;
+    background: var(--black);
+    color: var(--yellow);
+    font-family: var(--f-display);
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    transform: skewX(-12deg);
+  }
+
+  .hud-inner .hud-dow {
+    font-size: 0.85rem;
+    box-shadow: 2px 2px 0 var(--red);
+  }
+  .hud-inner .hud-phase {
+    font-size: 0.7rem;
+  }
+
+  @media (max-width: 720px) {
+    .hud-inner {
+      display: none;
+    }
+  }
+</style>

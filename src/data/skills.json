@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Knowledge",
+    "meaning": "Dasar ilmu komputer",
+    "level": 3,
+    "items": ["Struktur data", "Algoritma", "Basis data", "Jaringan komputer"]
+  },
+  {
+    "name": "Proficiency",
+    "meaning": "Bahasa dan framework",
+    "level": 3,
+    "items": ["HTML & CSS", "JavaScript", "Python", "Astro"]
+  },
+  {
+    "name": "Guts",
+    "meaning": "Lomba dan tantangan",
+    "level": 2,
+    "items": ["Hackathon kampus", "Competitive programming"]
+  },
+  {
+    "name": "Kindness",
+    "meaning": "Organisasi dan berbagi",
+    "level": 3,
+    "items": ["Himpunan mahasiswa", "Asisten praktikum"]
+  },
+  {
+    "name": "Charm",
+    "meaning": "Desain dan presentasi",
+    "level": 2,
+    "items": ["Figma", "Public speaking"]
+  }
+]

@@ -1,0 +1,556 @@
+---
+import Base from '../layouts/Base.astro';
+import Burst from '../components/Burst.astro';
+import P5PunkOrnament from '../components/P5PunkOrnament.astro';
+import PhantomFigure from '../components/PhantomFigure.astro';
+import RansomText from '../components/RansomText.astro';
+import profile from '../data/profile.json';
+---
+
+<Base title={`Profil: ${profile.name}`}>
+  <div class="profil-backdrop" aria-hidden="true">
+    <div class="profil-dots halftone"></div>
+    <p class="backdrop-word">WANTED</p>
+    <p class="backdrop-word bw-2">SEEKER</p>
+  </div>
+  <P5PunkOrnament variant="profile" />
+
+  <section class="page profil-page" id="profil-stage">
+    <div class="profil-grid">
+      <!-- KIRI: Kartu Potret LEADER dengan joker-portrait.png -->
+      <div class="profil-left" data-enter>
+        <div class="leader-bar">
+          <span class="leader-badge">LEADER</span>
+          <div class="star-rank" aria-label="Rank MAX 5 Bintang">
+            <span class="rank-stars">★★★★★</span>
+            <span class="rank-max">MAX</span>
+          </div>
+        </div>
+
+        <figure class="portrait-frame">
+          <div class="portrait-shadow" aria-hidden="true"></div>
+          <div class="portrait-box halftone">
+            <img
+              src={profile.photo || '/assets/p5/joker-portrait.png'}
+              alt={`Potret ${profile.name}`}
+              class="portrait-png"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+            />
+            <div class="portrait-empty" aria-hidden="true">
+              <Burst class="portrait-burst" spikes={14} />
+              <PhantomFigure variant="bust" class="portrait-char" />
+            </div>
+          </div>
+          <figcaption class="portrait-cap">CODENAME: JOKER // SEM {profile.semester}</figcaption>
+        </figure>
+      </div>
+
+      <!-- TENGAH: Data Identitas & Speech Bubble P5 -->
+      <div class="profil-right">
+        <div class="id-stack" data-enter>
+          <div class="id-header" id="profil-ransom-wrap">
+            <RansomText text="PROFIL" as="h1" size="lg" />
+          </div>
+
+          <div class="id-layers">
+            <div class="id-row">
+              <span class="id-key">NAME</span>
+              <span class="id-val">{profile.name.toUpperCase()}</span>
+            </div>
+            <div class="id-row">
+              <span class="id-key">ROLE</span>
+              <span class="id-val" id="profil-role">{profile.role.toUpperCase()}</span>
+            </div>
+            <div class="id-row">
+              <span class="id-key">ORG</span>
+              <span class="id-val" id="profil-campus">{profile.campus.toUpperCase()}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p5-dialog" data-enter>
+          <div class="dialog-tail" aria-hidden="true"></div>
+          <div class="dialog-speaker">
+            <span>{profile.name.toUpperCase()}</span>
+            <small>CONFIDANT RANK MAX</small>
+          </div>
+          <div class="dialog-body" id="profil-bio-wrap">
+            {profile.bio.map((p) => <p class="p5-briefing">{p}</p>)}
+            <p class="p5-briefing dialog-learning">
+              <strong id="profil-learn-lbl">TARGET SAAT INI:</strong>{' '}
+              <span id="profil-learn-val">{profile.learning}</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="interests-wrap" data-enter>
+          <ul class="tags">
+            {profile.interests.map((t) => <li>{t}</li>)}
+          </ul>
+          <a class="btn" id="profil-cta" href="/projects">LIHAT MISI PROYEK →</a>
+        </div>
+      </div>
+
+      <!-- KANAN: Kartu Tarot Arcana 0 - THE SEEKER (tarot-the-fool.png + 3D Tilt) -->
+      <aside class="arcana-wrap" data-enter aria-label="Kartu Arcana 0 The Seeker">
+        <div class="tarot-card" id="tarot-card">
+          <div class="tarot-holo" aria-hidden="true"></div>
+          <img
+            src="/assets/p5/tarot-the-fool.png"
+            alt="Arcana 0 - The Seeker"
+            class="tarot-png"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="tarot-inner">
+            <span class="tarot-num">0 · ARCANA</span>
+            <div class="tarot-art" aria-hidden="true">
+              <Burst class="tarot-burst" spikes={12} inner={0.45} />
+              <svg viewBox="0 0 100 120" class="tarot-eye">
+                <polygon fill="#050505" points="50,8 92,60 50,112 8,60"></polygon>
+                <path fill="#f4f4f4" d="M20,60 Q50,28 80,60 Q50,92 20,60 Z"></path>
+                <circle cx="50" cy="60" r="13" fill="#e60012"></circle>
+                <circle cx="50" cy="60" r="5" fill="#050505"></circle>
+              </svg>
+            </div>
+            <span class="tarot-name">THE SEEKER</span>
+            <span class="tarot-sub">ARCANA 0</span>
+          </div>
+          <span class="tarot-caption">ARCANA 0 - THE SEEKER</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { gsap, prefersReducedMotion } from '../scripts/motion';
+  import { getLang, t } from '../scripts/i18n';
+  import { renderRansomHtml } from '../scripts/ransom';
+
+  function initProfil() {
+    const stage = document.getElementById('profil-stage');
+    if (!stage) return;
+    const reduced = prefersReducedMotion();
+
+    const applyProfilLang = () => {
+      const dict = t(getLang()).profile;
+      const ransomEl = stage.querySelector('#profil-ransom-wrap .rt-wrap');
+      const roleEl = document.getElementById('profil-role');
+      const campusEl = document.getElementById('profil-campus');
+      const bioWrap = document.getElementById('profil-bio-wrap');
+      const ctaEl = document.getElementById('profil-cta');
+
+      if (ransomEl) {
+        ransomEl.setAttribute('aria-label', dict.pageTitle);
+        ransomEl.innerHTML = renderRansomHtml(dict.pageTitle);
+      }
+      if (roleEl) roleEl.textContent = dict.role;
+      if (campusEl) campusEl.textContent = dict.campus;
+      if (ctaEl) ctaEl.textContent = dict.cta;
+      if (bioWrap) {
+        bioWrap.innerHTML =
+          dict.bio.map((p) => `<p class="p5-briefing">${p}</p>`).join('') +
+          `<p class="p5-briefing dialog-learning"><strong>${dict.learningLabel}</strong> <span>${dict.learning}</span></p>`;
+      }
+    };
+
+    applyProfilLang();
+    window.addEventListener('p5-lang-change', applyProfilLang);
+
+    if (!reduced) {
+      gsap.fromTo(
+        stage,
+        { scale: 1.1, rotationY: 5, opacity: 0 },
+        { scale: 1, rotationY: 0, opacity: 1, duration: 0.4, ease: 'expo.out' }
+      );
+      gsap.from(stage.querySelectorAll('[data-enter]'), {
+        x: 45,
+        y: -15,
+        opacity: 0,
+        duration: 0.34,
+        stagger: 0.06,
+        ease: 'expo.out',
+        delay: 0.08,
+      });
+    }
+
+    const card = document.getElementById('tarot-card');
+    if (card && !reduced) {
+      const holo = card.querySelector('.tarot-holo') as HTMLElement | null;
+      const rotX = gsap.quickTo(card, 'rotationX', { duration: 0.22, ease: 'expo.out' });
+      const rotY = gsap.quickTo(card, 'rotationY', { duration: 0.22, ease: 'expo.out' });
+
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        rotY((px - 0.5) * 30);
+        rotX((0.5 - py) * 30);
+        if (holo) {
+          holo.style.background = `radial-gradient(circle at ${px * 100}% ${py * 100}%, rgba(0,240,255,0.55), rgba(255,230,0,0.3) 35%, transparent 70%)`;
+          holo.style.opacity = '1';
+        }
+      });
+
+      card.addEventListener('pointerleave', () => {
+        rotX(0);
+        rotY(0);
+        if (holo) holo.style.opacity = '0';
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', initProfil);
+</script>
+
+<style>
+  .profil-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(135deg, var(--red) 0%, #9b000d 62%, var(--black) 100%);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .profil-dots {
+    position: absolute;
+    inset: 0;
+    opacity: 0.45;
+  }
+  .backdrop-word {
+    position: absolute;
+    top: 4%;
+    left: -3%;
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: clamp(6rem, 20vw, 17rem);
+    line-height: 0.85;
+    color: rgb(5 5 5 / 0.18);
+    transform: rotate(-10deg);
+    user-select: none;
+  }
+  .bw-2 {
+    top: auto;
+    bottom: 2%;
+    left: auto;
+    right: -2%;
+    color: rgb(244 244 244 / 0.1);
+  }
+
+  .profil-grid {
+    display: grid;
+    grid-template-columns: minmax(250px, 3.5fr) minmax(0, 6fr) minmax(175px, 2.3fr);
+    gap: clamp(1.5rem, 3vw, 2.8rem);
+    align-items: center;
+  }
+
+  .profil-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .leader-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    transform: skewX(-10deg);
+  }
+  .leader-badge {
+    padding: 0.2rem 0.85rem;
+    background: var(--black);
+    color: var(--cyan);
+    border: 2.5px solid var(--white);
+    font-family: var(--f-display);
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    box-shadow: 4px 4px 0 var(--black);
+  }
+  .star-rank {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.2rem 0.7rem;
+    background: var(--black);
+    border: 2px solid var(--yellow);
+  }
+  .rank-stars {
+    color: var(--yellow);
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+  }
+  .rank-max {
+    font-family: var(--f-display);
+    font-size: 1rem;
+    color: var(--white);
+  }
+
+  .portrait-frame {
+    position: relative;
+    margin: 0;
+    rotate: -2.5deg;
+  }
+  .portrait-shadow {
+    position: absolute;
+    inset: 0;
+    background: var(--black);
+    translate: 12px 12px;
+    clip-path: polygon(0 3%, 100% 0, 96% 100%, 4% 97%);
+  }
+  .portrait-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    background-color: var(--white);
+    border: 4px solid var(--red);
+    box-shadow: inset 0 0 0 4px var(--black);
+    clip-path: polygon(0 3%, 100% 0, 96% 100%, 4% 97%);
+    overflow: hidden;
+  }
+  .portrait-png {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: contrast(1.15);
+  }
+  .portrait-empty {
+    display: none;
+    width: 100%;
+    height: 100%;
+    place-items: end center;
+    position: relative;
+  }
+  .portrait-empty :global(.portrait-burst) {
+    position: absolute;
+    top: -10%;
+    width: 110%;
+    color: var(--red);
+    opacity: 0.25;
+  }
+  .portrait-empty :global(.portrait-char) {
+    position: relative;
+    width: 96%;
+  }
+  .portrait-cap {
+    position: relative;
+    margin-top: 0.55rem;
+    padding: 0.2rem 0.65rem;
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--f-display);
+    font-size: 0.88rem;
+    letter-spacing: 0.06em;
+    transform: skewX(-10deg);
+    width: fit-content;
+  }
+
+  .profil-right {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .id-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .id-layers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .id-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.35rem 0.9rem;
+    background: var(--black);
+    border-left: 6px solid var(--cyan);
+    clip-path: polygon(0 0, 100% 0, 98% 100%, 1% 100%);
+    box-shadow: 5px 5px 0 rgb(5 5 5 / 0.55);
+  }
+  .id-row:nth-child(2) {
+    margin-left: 0.85rem;
+    border-left-color: var(--yellow);
+  }
+  .id-row:nth-child(3) {
+    margin-left: 1.65rem;
+    border-left-color: var(--white);
+  }
+  .id-key {
+    min-width: 3.4rem;
+    font-family: var(--f-display);
+    font-size: 0.95rem;
+    color: var(--yellow);
+    letter-spacing: 0.06em;
+  }
+  .id-val {
+    font-family: var(--f-heavy);
+    font-size: clamp(0.88rem, 1.35vw, 1.05rem);
+    color: var(--white);
+    letter-spacing: 0.03em;
+  }
+
+  .p5-dialog {
+    position: relative;
+    padding: 1.4rem 1.5rem 1.2rem;
+    background: var(--black);
+    color: var(--white);
+    border: 4px solid var(--white);
+    clip-path: polygon(1% 0, 100% 2%, 99% 98%, 0 100%);
+    box-shadow: 8px 8px 0 rgb(5 5 5 / 0.85);
+  }
+  .dialog-speaker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.7rem;
+    padding: 0.15rem 0.85rem;
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--f-display);
+    font-size: 1.15rem;
+    transform: skewX(-12deg);
+  }
+  .dialog-speaker small {
+    font-family: var(--f-heavy);
+    font-size: 0.68rem;
+    color: var(--red);
+  }
+  .dialog-body p {
+    margin: 0 0 0.65rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+  .dialog-body p:last-child {
+    margin-bottom: 0;
+  }
+  .dialog-learning {
+    color: var(--cyan);
+    font-size: 0.9rem !important;
+  }
+
+  .interests-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .arcana-wrap {
+    perspective: 900px;
+    display: flex;
+    justify-content: center;
+  }
+  .tarot-card {
+    position: relative;
+    width: 100%;
+    max-width: 215px;
+    aspect-ratio: 2 / 3.2;
+    padding: 0.5rem;
+    background: var(--black);
+    border: 3px solid var(--yellow);
+    box-shadow: 10px 12px 0 rgb(5 5 5 / 0.85);
+    transform: rotate(5deg);
+    transform-style: preserve-3d;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .tarot-holo {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: screen;
+    transition: opacity 0.2s ease;
+  }
+  .tarot-png {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    object-fit: cover;
+    border: 2px solid var(--white);
+  }
+  .tarot-inner {
+    display: none;
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    padding: 0.75rem 0.5rem;
+    border: 2px solid var(--white);
+    background: linear-gradient(170deg, #151515 0%, #050505 60%, #4b0007 100%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+  }
+  .tarot-num {
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--yellow);
+    letter-spacing: 0.1em;
+  }
+  .tarot-art {
+    position: relative;
+    width: 82%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+  .tarot-art :global(.tarot-burst) {
+    position: absolute;
+    inset: 0;
+    color: var(--red);
+    opacity: 0.8;
+  }
+  .tarot-eye {
+    position: relative;
+    width: 70%;
+    height: auto;
+  }
+  .tarot-name {
+    font-family: var(--f-display);
+    font-size: 1.4rem;
+    letter-spacing: 0.06em;
+    color: var(--white);
+    border-top: 2px solid var(--red);
+    border-bottom: 2px solid var(--red);
+    padding: 0.15rem 0.4rem;
+    width: 100%;
+  }
+  .tarot-sub {
+    font-family: var(--f-heavy);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--cyan);
+  }
+  .tarot-caption {
+    margin-top: 0.35rem;
+    text-align: center;
+    font-family: var(--f-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--yellow);
+  }
+
+  @media (max-width: 1020px) {
+    .profil-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .profil-left {
+      max-width: 340px;
+      margin: 0 auto;
+    }
+    .tarot-card {
+      max-width: 185px;
+      transform: rotate(2deg);
+    }
+  }
+</style>

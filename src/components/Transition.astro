@@ -1,0 +1,260 @@
+---
+import Burst from './Burst.astro';
+---
+
+<!-- Koreografi Transisi GSAP: 3 Bilah Poligon Diagonal (Hitam, Merah, Putih) + Showtime Cut-In untuk /contact -->
+<div id="aoa" class="aoa" transition:persist aria-hidden="true">
+  <div class="aoa-blade blade-black"></div>
+  <div class="aoa-blade blade-red"></div>
+  <div class="aoa-blade blade-white"></div>
+
+  <!-- Khusus masuk halaman KONTAK: Showtime / All-Out Attack -->
+  <div class="aoa-showtime" id="aoa-showtime">
+    <div class="showtime-flash"></div>
+    <div class="aoa-cutin">
+      <svg viewBox="0 0 600 130" preserveAspectRatio="xMidYMid slice">
+        <rect width="600" height="130" fill="#e60012"></rect>
+        <polygon fill="#050505" points="60,0 240,0 190,130 20,130"></polygon>
+        <path
+          fill="#f4f4f4"
+          stroke="#050505"
+          stroke-width="6"
+          d="M115 36 Q165 6 225 32 Q285 6 335 36 Q342 74 295 92 Q255 106 225 76 Q195 106 155 92 Q108 74 115 36 Z"
+        ></path>
+        <polygon fill="#050505" points="142,48 182,34 202,54 170,68"></polygon>
+        <polygon fill="#050505" points="308,48 268,34 248,54 280,68"></polygon>
+        <polygon fill="#e60012" points="154,50 185,41 215,28 178,58"></polygon>
+        <polygon fill="#e60012" points="262,50 292,41 348,22 286,58"></polygon>
+        <polygon fill="#ffe600" points="274,47 540,12 298,55"></polygon>
+      </svg>
+      <span class="aoa-shout">SHOWTIME!</span>
+    </div>
+    <div class="aoa-star"><Burst spikes={12} inner={0.5} /></div>
+  </div>
+</div>
+
+<script>
+  import { gsap, prefersReducedMotion } from '../scripts/motion';
+  import { p5Audio } from '../scripts/audio';
+
+  let covered = false;
+  let isContactTarget = false;
+
+  const finished = (t: gsap.core.Timeline) =>
+    new Promise<void>((resolve) => {
+      t.eventCallback('onComplete', () => resolve());
+    });
+
+  function parts() {
+    const root = document.getElementById('aoa') as HTMLElement;
+    return {
+      root,
+      blades: root.querySelectorAll('.aoa-blade'),
+      showtime: document.getElementById('aoa-showtime') as HTMLElement,
+      flash: root.querySelector('.showtime-flash'),
+      cutin: root.querySelector('.aoa-cutin'),
+      star: root.querySelector('.aoa-star'),
+    };
+  }
+
+  function coverIn(toContact: boolean) {
+    const { root, blades, showtime, flash, cutin, star } = parts();
+    covered = true;
+    isContactTarget = toContact;
+    root.classList.add('is-active');
+    p5Audio.playTransition();
+
+    const tl = gsap.timeline();
+    const mainEl = document.getElementById('main');
+
+    if (prefersReducedMotion()) {
+      tl.set([blades, showtime], { opacity: 0 }).fromTo(
+        blades[0],
+        { xPercent: 0, opacity: 0 },
+        { opacity: 1, duration: 0.12 }
+      );
+      return finished(tl);
+    }
+
+    // T = 0.00s: Konten lama bergeser mundur & memudar
+    if (mainEl) {
+      tl.to(mainEl, { scale: 0.9, opacity: 0, duration: 0.15, ease: 'expo.in' }, 0);
+    }
+
+    // T = 0.05s: 3 bilah poligon diagonal (Hitam, Merah, Putih) menyapu layar
+    tl.set(blades, { xPercent: 115, opacity: 1 })
+      .to(
+        blades,
+        {
+          xPercent: 0,
+          duration: 0.2,
+          stagger: 0.03,
+          ease: 'expo.in',
+        },
+        0.05
+      );
+
+    // Khusus halaman KONTAK: Showtime / All-Out Attack cut-in + kilatan kuning + screen shake
+    if (toContact) {
+      showtime.classList.add('is-visible');
+      tl.set(cutin, { xPercent: 115, opacity: 1 })
+        .set(star, { scale: 0, rotate: -40, opacity: 1 })
+        .fromTo(flash, { opacity: 0.9 }, { opacity: 0, duration: 0.22, ease: 'expo.out' }, 0.16)
+        .to(cutin, { xPercent: 0, duration: 0.16, ease: 'expo.out' }, 0.16)
+        .to(star, { scale: 1, rotate: 0, duration: 0.16, ease: 'back.out(1.7)' }, 0.18)
+        .to(
+          root,
+          { x: '+=8', y: '-=6', duration: 0.035, repeat: 4, yoyo: true, clearProps: 'x,y' },
+          0.18
+        );
+    } else {
+      showtime.classList.remove('is-visible');
+    }
+
+    return finished(tl);
+  }
+
+  function coverOut() {
+    if (!covered) return;
+    covered = false;
+    const { root, blades, showtime, cutin, star } = parts();
+
+    const done = () => {
+      root.classList.remove('is-active');
+      showtime.classList.remove('is-visible');
+      gsap.set(blades, { xPercent: 115, opacity: 1 });
+    };
+
+    if (prefersReducedMotion()) {
+      gsap.to(blades[0], { opacity: 0, duration: 0.12, onComplete: done });
+      return;
+    }
+
+    const tl = gsap.timeline({ onComplete: done, delay: 0.05 });
+
+    if (isContactTarget) {
+      tl.to(cutin, { xPercent: -120, duration: 0.16, ease: 'expo.in' })
+        .to(star, { scale: 0, rotate: 25, duration: 0.12, ease: 'expo.in' }, '<');
+    }
+
+    // T = 0.30s: Bilah poligon terbuka ke arah kiri bawah
+    tl.to(
+      blades,
+      {
+        xPercent: -115,
+        duration: 0.25,
+        stagger: 0.025,
+        ease: 'expo.out',
+      },
+      isContactTarget ? '-=0.05' : 0
+    );
+  }
+
+  document.addEventListener('astro:before-preparation', (event: any) => {
+    const targetPath = event.to?.pathname || '';
+    const toContact = targetPath.startsWith('/contact');
+    const load = event.loader;
+    event.loader = async () => {
+      await Promise.all([coverIn(toContact), load()]);
+    };
+  });
+
+  document.addEventListener('astro:page-load', coverOut);
+</script>
+
+<style>
+  .aoa {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .aoa.is-active {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .aoa-blade {
+    position: absolute;
+    top: -15%;
+    left: -30%;
+    width: 160%;
+    height: 130%;
+    clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+    will-change: transform;
+  }
+  .blade-black {
+    background: var(--black);
+  }
+  .blade-red {
+    background: var(--red);
+  }
+  .blade-white {
+    background: var(--white);
+  }
+
+  .aoa-showtime {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  .aoa-showtime.is-visible {
+    display: block;
+  }
+  .showtime-flash {
+    position: absolute;
+    inset: 0;
+    background: var(--yellow);
+    opacity: 0;
+  }
+
+  .aoa-cutin {
+    position: absolute;
+    top: 38%;
+    left: -10%;
+    width: 120%;
+    height: clamp(90px, 16vh, 145px);
+    border-top: 5px solid var(--yellow);
+    border-bottom: 5px solid var(--yellow);
+    background: var(--red);
+    rotate: -7deg;
+    overflow: hidden;
+    box-shadow: 0 12px 0 var(--black);
+  }
+  .aoa-cutin svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .aoa-shout {
+    position: absolute;
+    right: 12%;
+    top: 50%;
+    translate: 0 -50%;
+    padding: 0.08em 0.45em;
+    background: var(--black);
+    color: var(--yellow);
+    border: 3px solid var(--white);
+    font-family: var(--f-display);
+    font-size: clamp(1.7rem, 4vw, 2.85rem);
+    letter-spacing: 0.05em;
+    transform: skewX(-12deg);
+  }
+  .aoa-star {
+    position: absolute;
+    top: 56%;
+    left: 24%;
+    width: min(36vmin, 240px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    color: var(--yellow);
+    opacity: 0;
+  }
+  .aoa-star :global(svg) {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(6px 6px 0 var(--black));
+  }
+</style>

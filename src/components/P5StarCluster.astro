@@ -1,0 +1,87 @@
+---
+// Gugusan Bintang Tajam Monokrom (4 sudut & 5 sudut) + Potongan Pita Bergerigi
+// Palet monokrom: #1E1E1E, #4A4A4A, #8E8E8E, #E5E5E5
+interface Props {
+  zone?: 'left' | 'char' | 'corner';
+  class?: string;
+}
+const { zone = 'left', class: cls } = Astro.props;
+
+const palette = ['#1E1E1E', '#4A4A4A', '#8E8E8E', '#E5E5E5'];
+
+// Deterministik bintang 4-sudut & 5-sudut bertumpuk padat (16px..140px)
+const stars =
+  zone === 'left'
+    ? [
+        { x: 18, y: 22, size: 132, rot: -14, pts: 5, fill: palette[0] },
+        { x: 110, y: 55, size: 84, rot: 22, pts: 4, fill: palette[2] },
+        { x: 52, y: 128, size: 110, rot: 8, pts: 5, fill: palette[1] },
+        { x: 155, y: 145, size: 62, rot: -26, pts: 4, fill: palette[3] },
+        { x: 25, y: 235, size: 96, rot: 16, pts: 4, fill: palette[0] },
+        { x: 120, y: 255, size: 125, rot: -12, pts: 5, fill: palette[1] },
+        { x: 205, y: 200, size: 48, rot: 32, pts: 5, fill: palette[3] },
+        { x: 68, y: 345, size: 74, rot: -20, pts: 4, fill: palette[2] },
+        { x: 180, y: 340, size: 42, rot: 12, pts: 5, fill: palette[3] },
+        { x: 15, y: 405, size: 54, rot: 28, pts: 4, fill: palette[1] },
+      ]
+    : zone === 'char'
+      ? [
+          { x: 140, y: 20, size: 140, rot: -10, pts: 5, fill: palette[0] },
+          { x: 45, y: 75, size: 105, rot: 18, pts: 4, fill: palette[1] },
+          { x: 230, y: 90, size: 118, rot: -22, pts: 5, fill: palette[2] },
+          { x: 125, y: 155, size: 134, rot: 12, pts: 4, fill: palette[3] },
+          { x: 35, y: 215, size: 82, rot: -16, pts: 5, fill: palette[0] },
+          { x: 245, y: 225, size: 95, rot: 25, pts: 4, fill: palette[1] },
+          { x: 150, y: 285, size: 112, rot: -8, pts: 5, fill: palette[2] },
+          { x: 80, y: 330, size: 56, rot: 30, pts: 4, fill: palette[3] },
+          { x: 220, y: 335, size: 44, rot: -28, pts: 5, fill: palette[0] },
+        ]
+      : [
+          { x: 40, y: 45, size: 88, rot: -18, pts: 5, fill: palette[0] },
+          { x: 105, y: 28, size: 56, rot: 24, pts: 4, fill: palette[2] },
+          { x: 18, y: 112, size: 64, rot: 10, pts: 4, fill: palette[1] },
+          { x: 92, y: 98, size: 74, rot: -12, pts: 5, fill: palette[3] },
+          { x: 148, y: 78, size: 36, rot: 35, pts: 4, fill: palette[0] },
+          { x: 64, y: 155, size: 28, rot: -25, pts: 5, fill: palette[2] },
+        ];
+
+const starPath = (pts: number) =>
+  pts === 4
+    ? '50,2 62,38 98,50 62,62 50,98 38,62 2,50 38,38'
+    : '50,2 61,35 96,35 68,56 79,91 50,70 21,91 32,56 4,35 39,35';
+---
+
+<svg
+  class:list={['p5-star-cluster', `cluster-${zone}`, cls]}
+  viewBox={zone === 'corner' ? '0 0 200 200' : '0 0 320 440'}
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    stars.map((s, i) => (
+      <g
+        class="cluster-star-node"
+        data-star-idx={i}
+        transform={`translate(${s.x} ${s.y}) rotate(${s.rot}) scale(${(s.size / 100).toFixed(2)})`}
+      >
+        <polygon
+          points={starPath(s.pts)}
+          fill={s.fill}
+          stroke="#050505"
+          stroke-width="3"
+        />
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .p5-star-cluster {
+    overflow: visible;
+    pointer-events: none;
+  }
+  .cluster-star-node {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+</style>

@@ -1,0 +1,105 @@
+---
+// Ilustrasi siluet karakter Phantom Thief orisinal bergaya cut-out kontras tinggi:
+// rambut runcing berantakan, kerah tinggi, jubah panjang berkibar, topeng putih,
+// sarung tangan merah yang sedang memegang tepi topeng, dan kilatan mata merah.
+interface Props {
+  variant?: 'full' | 'bust';
+  class?: string;
+}
+const { variant = 'full', class: cls } = Astro.props;
+---
+
+{
+  variant === 'full' ? (
+    <svg
+      class:list={['phantom-fig', cls]}
+      viewBox="0 0 520 680"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <!-- Bayangan potongan putih & merah darah di belakang karakter -->
+      <g transform="translate(18 14)" fill="#ffffff">
+        <path d="M250 38 L272 18 L278 46 L312 26 L304 60 L340 52 L320 84 L350 96 L322 114 L334 146 L306 154 L328 190 L388 230 L432 340 L498 520 L420 505 L446 650 L368 625 L330 500 L306 675 L234 675 L242 475 L198 675 L126 675 L162 465 L76 555 L112 415 L38 438 L124 295 L164 198 L198 164 L180 132 L202 110 L176 86 L210 74 L198 42 L232 54 Z" />
+      </g>
+
+      <!-- Tubuh & jubah hitam utama -->
+      <path
+        fill="#000000"
+        d="M250 38 L272 18 L278 46 L312 26 L304 60 L340 52 L320 84 L350 96 L322 114 L334 146 L306 154 L328 190 L388 230 L432 340 L498 520 L420 505 L446 650 L368 625 L330 500 L306 675 L234 675 L242 475 L198 675 L126 675 L162 465 L76 555 L112 415 L38 438 L124 295 L164 198 L198 164 L180 132 L202 110 L176 86 L210 74 L198 42 L232 54 Z"
+      />
+
+      <!-- Lapisan dalam jubah merah menyala + kerah & dasi tajam -->
+      <polygon fill="#e60012" points="246,184 274,184 264,312 248,292" />
+      <polygon fill="#e60012" points="334,470 432,626 376,612 324,492" />
+      <polygon fill="#e60012" points="160,446 92,535 122,424" />
+
+      <!-- Kancing & sabuk miring putih tajam -->
+      <polygon fill="#ffffff" points="214,344 316,326 312,340 210,358" />
+      <polygon fill="#ffffff" points="292,238 304,234 300,248 288,250" />
+      <polygon fill="#ffffff" points="296,272 308,268 304,282 292,284" />
+
+      <!-- Wajah bayangan kontras tinggi (rahang putih tajam) -->
+      <polygon fill="#ffffff" points="222,126 292,120 282,168 252,180 228,162" />
+      <!-- Senyum miring Phantom Thief -->
+      <path d="M242 156 Q260 165 276 152" stroke="#000000" stroke-width="4" fill="none" stroke-linecap="round" />
+
+      <!-- Topeng domino putih ikonik miring -->
+      <g transform="translate(205 94) rotate(-8)">
+        <path
+          fill="#ffffff"
+          stroke="#000000"
+          stroke-width="4.5"
+          d="M4 22 Q26 2 56 17 Q86 2 108 22 Q112 40 90 50 Q70 57 56 41 Q42 57 22 50 Q0 40 4 22 Z"
+        />
+        <!-- Lubang mata + kilat merah menyala -->
+        <polygon fill="#000000" points="18,25 36,18 46,28 32,35" />
+        <polygon fill="#000000" points="94,25 76,18 66,28 80,35" />
+        <polygon fill="#e60012" points="23,26 37,22 49,17 35,30" />
+        <polygon fill="#e60012" points="72,26 86,21 108,13 84,30" />
+      </g>
+
+      <!-- Kilatan cahaya merah melintas dari mata (Cut-in flash khas P5!) -->
+      <polygon fill="#e60012" points="266,112 435,66 332,114 468,94 282,124" />
+      <polygon fill="#ffffff" points="274,114 398,80 286,119" />
+
+      <!-- Tangan bersarung tangan merah menyentuh tepi topeng -->
+      <g>
+        <polygon
+          fill="#e60012"
+          stroke="#000000"
+          stroke-width="4"
+          points="154,230 192,146 218,122 224,132 204,154 226,138 230,148 206,168 188,242"
+        />
+      </g>
+    </svg>
+  ) : (
+    <svg
+      class:list={['phantom-bust', cls]}
+      viewBox="140 12 250 250"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <polygon fill="#e60012" points="148,250 176,42 368,24 384,250" />
+      <path
+        fill="#000000"
+        d="M250 38 L272 18 L278 46 L312 26 L304 60 L340 52 L320 84 L350 96 L322 114 L334 146 L306 154 L336 198 L382 238 L382 262 L146 262 L164 198 L198 164 L180 132 L202 110 L176 86 L210 74 L198 42 L232 54 Z"
+      />
+      <polygon fill="#e60012" points="246,184 274,184 265,262 246,262" />
+      <polygon fill="#ffffff" points="222,126 292,120 282,168 252,180 228,162" />
+      <path d="M242 156 Q260 165 276 152" stroke="#000000" stroke-width="4" fill="none" stroke-linecap="round" />
+      <g transform="translate(205 94) rotate(-8)">
+        <path
+          fill="#ffffff"
+          stroke="#000000"
+          stroke-width="4.5"
+          d="M4 22 Q26 2 56 17 Q86 2 108 22 Q112 40 90 50 Q70 57 56 41 Q42 57 22 50 Q0 40 4 22 Z"
+        />
+        <polygon fill="#000000" points="18,25 36,18 46,28 32,35" />
+        <polygon fill="#000000" points="94,25 76,18 66,28 80,35" />
+        <polygon fill="#e60012" points="23,26 37,22 49,17 35,30" />
+        <polygon fill="#e60012" points="72,26 86,21 108,13 84,30" />
+      </g>
+      <polygon fill="#ffffff" points="274,114 378,84 286,119" />
+    </svg>
+  )
+}

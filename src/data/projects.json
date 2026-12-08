@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Sistem Informasi Perpustakaan",
+    "summary": "Aplikasi web untuk mencatat peminjaman buku di perpustakaan jurusan. Petugas langsung melihat buku yang terlambat dikembalikan.",
+    "tech": ["Laravel", "MySQL", "Bootstrap"],
+    "year": 2026,
+    "image": "",
+    "demo": "",
+    "repo": "https://github.com/username/perpustakaan"
+  },
+  {
+    "title": "Catatan Keuangan Mahasiswa",
+    "summary": "Aplikasi Android untuk mencatat pemasukan dan pengeluaran bulanan, lengkap dengan grafik per kategori.",
+    "tech": ["Flutter", "Firebase"],
+    "year": 2025,
+    "image": "",
+    "demo": "",
+    "repo": "https://github.com/username/catatan-keuangan"
+  },
+  {
+    "title": "Bot Jadwal Kuliah",
+    "summary": "Bot Telegram yang mengirim pengingat jadwal kuliah dan tenggat tugas setiap pagi.",
+    "tech": ["Python", "Telegram API"],
+    "year": 2025,
+    "image": "",
+    "demo": "",
+    "repo": "https://github.com/username/bot-jadwal"
+  },
+  {
+    "title": "Portofolio Phantom Thief",
+    "summary": "Situs yang sedang kamu buka. Dibangun ulang dari HTML biasa ke Astro, dengan transisi halaman memakai GSAP.",
+    "tech": ["Astro", "GSAP", "CSS"],
+    "year": 2026,
+    "image": "",
+    "demo": "",
+    "repo": "https://github.com/username/portfolio-p5"
+  }
+]
