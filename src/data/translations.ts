@@ -193,7 +193,7 @@ export const translations = {
     hud: {
       confirm: 'Confirm',
       back: 'Back',
-      commandHub: 'COMMAND HUB',
+      commandHub: 'KEMBALI KE MENU',
       hintDefault: 'Arahkan kursor ke pita menu untuk memilih target infiltrasi!',
       hints: {
         profile: 'Lihat status Confidant Abhidal, bio lengkap, & kartu Arcana The Seeker!',
@@ -428,7 +428,7 @@ export const translations = {
     hud: {
       confirm: 'Confirm',
       back: 'Back',
-      commandHub: 'COMMAND HUB',
+      commandHub: 'BACK TO MENU',
       hintDefault: 'Hover over any menu ribbon to preview your infiltration target!',
       hints: {
         profile: "Inspect Abhidal's Confidant status, full bio, & The Seeker Arcana card!",
